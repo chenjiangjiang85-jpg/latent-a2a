@@ -93,27 +93,39 @@ python3 scripts/a2a_cli.py --directory http://<IP>:18100 ask "你的问题" --ch
 
 ## 当前实测（本机 MPS，28 题，greedy）
 
-### 五臂对比（`data/eval_results_dist.json`）
+### 六臂对比（`data/eval_results_dist.json`）
 
 | 臂 | 准确率 | s/case | wire B/case | 说明 |
 |---|---|---|---|---|
 | receiver alone（裸 SmolLM2-360M） | 3.6% | 0.16 | - | 基线 |
-| **text handoff**（Qwen 草稿 → 文本） | 25.0% | 0.25 | 185 B | 大带小，标准 A2A |
-| **latent handoff**（hidden + bridge） | **28.6%** | 0.62 | 95,834 B | 真协作增益，8× 基线 |
+| **text handoff**（修复 prompt 后） | **85.7%** | 0.25 | 258 B | 标准 A2A |
+| **latent handoff**（hidden + bridge） | 28.6% | 0.62 | 95,834 B | 真协作增益，8× 基线 |
 | dist handoff @ w=1.0（采样前 top-k） | 89.3% | 0.69 | 13,983 B | ≈ sender 独唱（见下） |
-| dist handoff @ w=0.7 / 0.5 / 0.4 | 67.9% / 21.4% / 10.7% | - | 13,983 B | 低权重崩溃 |
+| dist @ w=0.7 / 0.5 / 0.15 | 67.9% / 21.4% / 3.6% | - | 13,983 B | 低权重崩溃 |
+| sender 独唱（Qwen 自己答） | 96.4% | - | - | dist 的上界 |
+
+### 修复记录（本轮发现并修掉的真实缺陷）
+
+1. **text 通道 prompt 结构 bug**：原来是 `draft + "\n\nQuestion: ...\nAnswer:"`，
+   而 draft 本身已含答案，receiver 立刻吐 EOS → **空回复**。改成
+   `Question → draft → "Answer the question concisely.\nAnswer:"` 后
+   **25.0% → 85.7%**。
+2. **并发不安全**：`ThreadingHTTPServer` 每请求一线程，HF forward 会互相污染
+   KV cache，导致随机空回复。加 `INFER_LOCK` 后 4 路并发全部非空
+   （`latent_a2a/transport.py`）。
+3. **dist 低权重崩溃**：对数域混合下 receiver 自身先验占优时淹没答案。
 
 ### 诚实结论（重要，别外引错）
 
-1. **latent 通道是真正的协作增益**：28.6% vs 基线 3.6%，接近 8×。两个 agent 都参与了推理。
-2. **dist@1.0 的 89.3% 不是协作增益**：sender(Qwen) 单独回答就有 96.4%。
-   dist@1.0 时混合分布退化为纯 sender 分布，receiver 只做 surface-form token 转码。
-   这是"高质量零文本转码"，不是"两个模型协作变强"。
-3. **dist 低权重崩溃**（@0.5→21.4%，@0.15→3.6%）：对数域混合下 receiver 自身先验
-   占优时会把答案淹没——小模型 prior 太弱。这暴露了一个真实的工程约束：**这条
-   通道要么全权交给 sender，要么需要更强的 receiver**。
-4. **dist 的真正价值**：采样前分布过线，wire 上 14KB（vs latent 96KB）且不含任何
-   文字，可作为"结构化非文本信道"的第二个独立通道——和 latent 互补。
+1. **text 通道是最强的协作通道**（85.7%）。修好 prompt bug 后它远超 latent。
+2. **dist@1.0 的 89.3% 不是协作增益**：sender 单独回答就有 96.4%，w=1.0 时混合分布
+   退化为纯 sender 分布，receiver 只做 surface-form token 转码。这是
+   "高质量零文字转码"，不是"两个模型协作变强"。
+3. **latent 通道目前落后 text**：28.6% vs 85.7%。小 receiver 只能从 last-layer
+   连续向量里捞到有限信号。这是**本机 360M/0.5B 小模型对的真实结论**，不是
+   视频口径——视频用的是大模型对，且不承诺 latent 在所有任务上赢 text。
+4. **dist 的独立价值**：采样前分布过线，wire 上 14KB（vs latent 96KB）且不含任何
+   文字，可作为第二个独立非文本信道。
 
 ### 诊断（决定优化方向的关键实验）
 

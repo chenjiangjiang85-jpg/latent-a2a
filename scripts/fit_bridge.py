@@ -42,11 +42,11 @@ def main() -> None:
     ap.add_argument("--ridge-lam", type=float, default=1e-4)
     ap.add_argument("--bridge-id", default=None)
     ap.add_argument("--heldout", type=int, default=10, help="sentences reserved for diagnostics")
-    ap.add_argument("--sender-layer", type=int, default=0,
-                    help="0 = embedding layer. Measured on this machine: layer 0 "
-                         "gives held-out cos 0.84 vs 0.55 at the last layer "
-                         "(shallow states are far more linearly translatable; "
-                         "deep states are model-idiosyncratic).")
+    ap.add_argument("--sender-layer", type=int, default=-1,
+                    help="-1 = last layer (DEFAULT, measured best end-to-end: "
+                         "28.6%% vs 10.7%% for layer 0). Layer 0 has much better "
+                         "linear cosine (0.84 vs 0.55) yet scores WORSE — do not "
+                         "select a bridge by cosine, select by task output.")
     args = ap.parse_args()
 
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -73,7 +73,8 @@ def main() -> None:
                 off_s = sk.pop("offset_mapping")[0].tolist()
                 out_s = smodel(**{k: v.to(dev) for k, v in sk.items()},
                                output_hidden_states=True)
-                h = out_s.hidden_states[args.sender_layer][0].float().cpu().numpy()
+                lay = out_s.hidden_states[-1] if args.sender_layer < 0 else out_s.hidden_states[args.sender_layer]
+                h = lay[0].float().cpu().numpy()
                 off_r = rk.pop("offset_mapping")
                 emb_mod = rmodel.get_input_embeddings()
                 emb = emb_mod(torch.tensor(rk["input_ids"],

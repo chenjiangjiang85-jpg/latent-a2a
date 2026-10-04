@@ -53,7 +53,9 @@ class LatentAgent:
         latent_position: str = "after",     # "after" question (best in A/B) | "before"
         sender_tokenizer: Optional[str] = None,  # required to RECEIVE dist parts
         dist_weight: float = 1.0,
-        sender_layer: Optional[int] = 0,       # 0 = embedding layer (measured best)
+        sender_layer: Optional[int] = None,   # None = last layer (measured BEST
+        #   end-to-end: last=28.6% vs layer0=10.7%, even though layer 0 has far
+        #   better bridge cosine 0.84 vs 0.55. Never pick this by cosine.)
     ) -> None:
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -91,9 +93,10 @@ class LatentAgent:
                 sender_tokenizer, use_fast=True)
         self._piece_cache: Dict[int, str] = {}
         self.dist_weight = dist_weight
-        # which sender layer becomes the latent payload (None = last).
-        # Measured: layer 0 gives held-out bridge cos 0.84 vs 0.55 at the last
-        # layer, so shallow is the default for linear translation.
+        # Which sender layer becomes the latent payload. Default = last layer:
+        # it carries generation-time reasoning state and measured best
+        # end-to-end (28.6% vs 10.7% for layer 0), despite layer 0 having much
+        # better linear-translation cosine (0.84 vs 0.55).
         self.sender_layer = sender_layer
 
     def sender_tok_decode(self, token_id: int) -> str:
@@ -113,7 +116,9 @@ class LatentAgent:
         if self.role in ("sender", "both"):
             ch = {
                 "hiddenDim": self.hidden_dim,
-                "layer": f"hidden_states[{self.sender_layer}]",
+                "layer": (f"hidden_states[{self.sender_layer}]"
+                          if self.sender_layer is not None
+                          else "last_hidden_state"),
                 "payload": "float16",
                 "bridgeId": self.bridge.bridge_id if self.bridge else None,
                 "preSampling": {"kind": "topk_logprobs", "defaultK": 32},
@@ -405,7 +410,15 @@ class LatentAgent:
             reply = self.generate_from_embeds(full[0].detach().cpu().numpy(), k)
             mode = "latent"
         elif text_chunks and question:
-            prompt = "\n\n".join(text_chunks) + f"\n\nQuestion: {question}\nAnswer:"
+            # Put the question FIRST and the draft after it. Appending
+            # "Question: ...\nAnswer:" after a draft that already contains the
+            # answer makes the receiver emit EOS immediately (empty reply).
+            joined = "\n\n".join(c for c in text_chunks if c.strip())
+            draft = joined.split("drafted:", 1)[-1].strip() if "drafted:" in joined \
+                else joined
+            prompt = (f"Question: {question}\n\n"
+                      f"A stronger model drafted this answer:\n{draft}\n\n"
+                      f"Answer the question concisely.\nAnswer:")
             reply = self.generate_text(prompt, k)
             mode = "text"
         elif text_chunks:

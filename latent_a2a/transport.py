@@ -23,8 +23,15 @@ from .agent import LatentAgent
 
 MAX_BODY = 64 * 1024 * 1024  # latent payloads are MB-scale
 
+# HF model forward passes mutate per-call state (past_key_values, caches) and
+# are NOT thread-safe. ThreadingHTTPServer hands each request its own thread,
+# so without this lock two concurrent tasks corrupt each other's KV cache and
+# silently return empty/garbled replies. One inference at a time per agent.
+INFER_LOCK = threading.Lock()
+
 
 def make_agent_server(agent: LatentAgent, host: str = "127.0.0.1", port: int = 0):
+    lock = INFER_LOCK
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -83,10 +90,11 @@ def make_agent_server(agent: LatentAgent, host: str = "127.0.0.1", port: int = 0
                 p.get("type") in ("latent", "dist") for p in parts
             ):
                 # sender endpoint: produce draft + latent + dist payloads
-                out = agent.draft_reply(
-                    question or "\n".join(p.get("text", "") for p in parts),
-                    include_latent=True, include_dist=True,
-                )
+                with lock:
+                    out = agent.draft_reply(
+                        question or "\n".join(p.get("text", "") for p in parts),
+                        include_latent=True, include_dist=True,
+                    )
                 result = {
                     "status": "completed",
                     "taskId": uuid.uuid4().hex[:12],
@@ -97,7 +105,8 @@ def make_agent_server(agent: LatentAgent, host: str = "127.0.0.1", port: int = 0
                               "seconds": out["seconds"]},
                 }
             else:
-                out = agent.respond(parts, question=question)
+                with lock:
+                    out = agent.respond(parts, question=question)
                 result = {
                     "status": "completed",
                     "taskId": uuid.uuid4().hex[:12],
