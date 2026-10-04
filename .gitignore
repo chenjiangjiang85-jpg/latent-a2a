@@ -1,0 +1,6 @@
+models/
+__pycache__/
+*.pyc
+*.part*
+.DS_Store
+data/eval_results.json

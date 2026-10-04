@@ -1,0 +1,114 @@
+[
+  {
+    "q": "What is the capital of France?",
+    "a": "Paris"
+  },
+  {
+    "q": "Which planet is known as the Red Planet?",
+    "a": "Mars"
+  },
+  {
+    "q": "Who wrote the play Romeo and Juliet?",
+    "a": "Shakespeare"
+  },
+  {
+    "q": "What is the largest ocean on Earth?",
+    "a": "Pacific"
+  },
+  {
+    "q": "What does CPU stand for?",
+    "a": "Central Processing Unit"
+  },
+  {
+    "q": "Which gas do plants absorb from the atmosphere for photosynthesis?",
+    "a": "carbon dioxide"
+  },
+  {
+    "q": "What is the chemical symbol for gold?",
+    "a": "Au"
+  },
+  {
+    "q": "In which year did the Berlin Wall fall?",
+    "a": "1989"
+  },
+  {
+    "q": "What is the tallest mountain above sea level?",
+    "a": "Everest"
+  },
+  {
+    "q": "Which language is the primary language of Brazil?",
+    "a": "Portuguese"
+  },
+  {
+    "q": "What is the boiling point of water at sea level in Celsius?",
+    "a": "100"
+  },
+  {
+    "q": "Who proposed the theory of general relativity?",
+    "a": "Einstein"
+  },
+  {
+    "q": "What is the largest desert in the world?",
+    "a": "Sahara"
+  },
+  {
+    "q": "Which organ pumps blood through the human body?",
+    "a": "heart"
+  },
+  {
+    "q": "What does HTTP stand for?",
+    "a": "HyperText Transfer Protocol"
+  },
+  {
+    "q": "Which country hosted the 2016 Summer Olympics?",
+    "a": "Brazil"
+  },
+  {
+    "q": "What is the smallest prime number?",
+    "a": "2"
+  },
+  {
+    "q": "Which planet has the most rings in our solar system?",
+    "a": "Saturn"
+  },
+  {
+    "q": "What is the main language used for styling web pages?",
+    "a": "CSS"
+  },
+  {
+    "q": "How many continents are there on Earth?",
+    "a": "7"
+  },
+  {
+    "q": "Which artist painted the Mona Lisa?",
+    "a": "da Vinci"
+  },
+  {
+    "q": "What is the chemical formula for table salt?",
+    "a": "NaCl"
+  },
+  {
+    "q": "Which instrument measures atmospheric pressure?",
+    "a": "barometer"
+  },
+  {
+    "q": "What is the freezing point of water in Fahrenheit?",
+    "a": "32"
+  },
+  {
+    "q": "Who discovered penicillin?",
+    "a": "Fleming"
+  },
+  {
+    "q": "What is the largest internal organ in the human body?",
+    "a": "liver"
+  },
+  {
+    "q": "Which data structure operates on a last in first out principle?",
+    "a": "stack"
+  },
+  {
+    "q": "What year did the first human land on the Moon?",
+    "a": "1969"
+  }
+]
