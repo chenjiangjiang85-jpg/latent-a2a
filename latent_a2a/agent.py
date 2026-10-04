@@ -207,12 +207,13 @@ class LatentAgent:
             )                                            # [1, L, d_r]
             pref = torch.as_tensor(prefix, dtype=prompt_emb.dtype,
                                    device=prompt_emb.device)[None]  # [1, K, d_r]
-            cue_ids = self.tok("\nAnswer:", return_tensors="pt").input_ids.to(self.device)
-            cue_emb = self.model.get_input_embeddings()(cue_ids).float()
+            # NOTE: no "\nAnswer:" cue here — real-token cues after the latent
+            # prefix anchor the receiver back to its native distribution and
+            # wash out the prefix (4/8 -> 1/8 in an 8-question A/B).
             if self.latent_position == "before":
-                full = torch.cat([pref, prompt_emb, cue_emb], dim=1)
-            else:  # question first, latent right before the answer (A/B winner)
-                full = torch.cat([prompt_emb, pref, cue_emb], dim=1)
+                full = torch.cat([pref, prompt_emb], dim=1)
+            else:  # question first, latent right before generation (A/B winner)
+                full = torch.cat([prompt_emb, pref], dim=1)
             reply = self.generate_from_embeds(full[0].detach().cpu().numpy(), k)
             mode = "latent"
         elif text_chunks and question:

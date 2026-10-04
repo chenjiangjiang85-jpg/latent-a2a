@@ -91,18 +91,29 @@ python3 scripts/a2a_cli.py --directory http://<IP>:18100 ask "你的问题" --ch
   压缩通道必须重新端到端验证。
 - 评测只看 receiver 的任务输出；bridge held-out cosine 只是几何诊断。
 
-## 当前实测（本机，MPS，28 题之前先跑 8 题 A/B）
+## 当前实测（本机 MPS，28 题三臂，greedy，`data/eval_results.json`）
 
-| 通道 | 8 题命中 |
-|---|---|
-| receiver alone（裸 SmolLM2-360M） | 0/8 |
-| text handoff（Qwen 草稿 → 文本） | 2/8 |
-| latent，prefix 在问题前 | 3/8 |
-| **latent，prefix 在问题后（默认）** | **4/8** |
+| 通道 | 准确率 | recv s/case | 线上字节/case |
+|---|---|---|---|
+| receiver alone（裸 SmolLM2-360M） | 3.6% (1/28) | 0.08 | - |
+| text handoff（Qwen 草稿 → 文本） | **32.1%** (9/28) | 0.18 | 223 B |
+| **latent handoff（hidden + bridge）** | **28.6%** (8/28) | 0.44 | 95,834 B |
 
-正式 28 题三臂结果见 `data/eval_results.json`。bridge 几何指标：held-out
-cosine ≈ 0.55（21.8k 对齐样本，896→960 线性 ridge）——这是跨模型线性互译的
-真实天花板，不是任务指标。
+结论（诚实口径）：
+- 两条接力通道都把小模型从 3.6% 拉到 ~30%——"大模型带小模型"的主体效应成立；
+- latent 与 text 在本设置下**基本打平**（-3.5pp，28 题样本内不显著），未复现
+  视频口径的"latent 高 10pp"；视频用的是更大模型对与更难任务集；
+- latent 通道额外价值：wire 上没有任何文字，草稿内容只以连续向量过网
+  （不可读信道），且对 sender 草稿的信息保真不依赖 token 采样。
+
+调参 A/B 记录（8 题小样本，供复现参考）：
+- prefix 位置：问题后 4/8 > 问题前 3/8 → 默认 `latent_position="after"`；
+- latent 臂加 `"\nAnswer:"` 真 token cue：1/8——cue 把 receiver 锚回原生分布、
+  洗掉 prefix 影响，**不要加**（agent.py 有注释）；
+- 矩形 Procrustes（d_s>d_r 丢低谱）0.98 vs ridge 1.00（合成）→ 默认 ridge。
+
+bridge 几何指标：held-out cosine ≈ 0.55（21.8k 对齐样本，896→960 线性
+ridge）——这是跨模型线性互译的真实天花板，不是任务指标。
 
 ## 已知限制（诚实清单）
 
