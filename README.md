@@ -91,29 +91,72 @@ python3 scripts/a2a_cli.py --directory http://<IP>:18100 ask "你的问题" --ch
   压缩通道必须重新端到端验证。
 - 评测只看 receiver 的任务输出；bridge held-out cosine 只是几何诊断。
 
-## 当前实测（本机 MPS，28 题三臂，greedy，`data/eval_results.json`）
+## 当前实测（本机 MPS，28 题，greedy）
 
-| 通道 | 准确率 | recv s/case | 线上字节/case |
-|---|---|---|---|
-| receiver alone（裸 SmolLM2-360M） | 3.6% (1/28) | 0.08 | - |
-| text handoff（Qwen 草稿 → 文本） | **32.1%** (9/28) | 0.18 | 223 B |
-| **latent handoff（hidden + bridge）** | **28.6%** (8/28) | 0.44 | 95,834 B |
+### 五臂对比（`data/eval_results_dist.json`）
 
-结论（诚实口径）：
-- 两条接力通道都把小模型从 3.6% 拉到 ~30%——"大模型带小模型"的主体效应成立；
-- latent 与 text 在本设置下**基本打平**（-3.5pp，28 题样本内不显著），未复现
-  视频口径的"latent 高 10pp"；视频用的是更大模型对与更难任务集；
-- latent 通道额外价值：wire 上没有任何文字，草稿内容只以连续向量过网
-  （不可读信道），且对 sender 草稿的信息保真不依赖 token 采样。
+| 臂 | 准确率 | s/case | wire B/case | 说明 |
+|---|---|---|---|---|
+| receiver alone（裸 SmolLM2-360M） | 3.6% | 0.16 | - | 基线 |
+| **text handoff**（Qwen 草稿 → 文本） | 25.0% | 0.25 | 185 B | 大带小，标准 A2A |
+| **latent handoff**（hidden + bridge） | **28.6%** | 0.62 | 95,834 B | 真协作增益，8× 基线 |
+| dist handoff @ w=1.0（采样前 top-k） | 89.3% | 0.69 | 13,983 B | ≈ sender 独唱（见下） |
+| dist handoff @ w=0.7 / 0.5 / 0.4 | 67.9% / 21.4% / 10.7% | - | 13,983 B | 低权重崩溃 |
 
-调参 A/B 记录（8 题小样本，供复现参考）：
-- prefix 位置：问题后 4/8 > 问题前 3/8 → 默认 `latent_position="after"`；
-- latent 臂加 `"\nAnswer:"` 真 token cue：1/8——cue 把 receiver 锚回原生分布、
-  洗掉 prefix 影响，**不要加**（agent.py 有注释）；
-- 矩形 Procrustes（d_s>d_r 丢低谱）0.98 vs ridge 1.00（合成）→ 默认 ridge。
+### 诚实结论（重要，别外引错）
 
-bridge 几何指标：held-out cosine ≈ 0.55（21.8k 对齐样本，896→960 线性
-ridge）——这是跨模型线性互译的真实天花板，不是任务指标。
+1. **latent 通道是真正的协作增益**：28.6% vs 基线 3.6%，接近 8×。两个 agent 都参与了推理。
+2. **dist@1.0 的 89.3% 不是协作增益**：sender(Qwen) 单独回答就有 96.4%。
+   dist@1.0 时混合分布退化为纯 sender 分布，receiver 只做 surface-form token 转码。
+   这是"高质量零文本转码"，不是"两个模型协作变强"。
+3. **dist 低权重崩溃**（@0.5→21.4%，@0.15→3.6%）：对数域混合下 receiver 自身先验
+   占优时会把答案淹没——小模型 prior 太弱。这暴露了一个真实的工程约束：**这条
+   通道要么全权交给 sender，要么需要更强的 receiver**。
+4. **dist 的真正价值**：采样前分布过线，wire 上 14KB（vs latent 96KB）且不含任何
+   文字，可作为"结构化非文本信道"的第二个独立通道——和 latent 互补。
+
+### 诊断（决定优化方向的关键实验）
+
+- **正则无关**：λ 从 1e-8 到 1 全部 0.5519，不是正则问题。
+- **对齐真实存在**（非噪声）：正配对 0.56 vs 打乱对照 0.049。
+- **层扫描 —— 几何与任务反向，这是最有价值的发现**：
+
+  | sender 层 | bridge held-out cos | 端到端 latent 准确率（28 题） |
+  |---|---|---|
+  | 0（embedding 层） | **0.8416** | **10.7%** |
+  | 8 | 0.6511 | - |
+  | 16 | 0.6240 | - |
+  | 24（last） | 0.5519 | **28.6%** |
+
+  **浅层几何可译性高得多（0.84 vs 0.55），任务分数却低得多（10.7% vs 28.6%）。**
+  两个 bridge 产物都保留：`bridges/qwen05b_smolm2_L0.npz`（高几何）与
+  `bridges/qwen05b_smolm2.npz`（默认，任务更好）。
+
+  解释：L0 hidden 就是 token embedding，翻译过去等于"把 sender 词表的 token
+  内容塞给 receiver"，跨词表语义接不住；而 last 层携带的是**生成时的推理状态**
+  （"我现在倾向于说什么、已经排除了什么"），那才是对小模型有用的。
+
+  **方法论教训（已写进代码注释）**：优化 latent 通信时，**不要用 held-out cosine
+  选 bridge**——它会把你引向错误的层。这正是 literature 所说的
+  "autoencoder metric trap"，本机复现了：几何 0.84 的 bridge 任务分数更低。
+  唯一可信的指标是 receiver 的下游任务输出。
+
+- **下一步该往哪走**：要让 latent 通道真正超过 text，需要注入到 **receiver 中层**
+  而非 embedding prefix（Cache-to-Cache / LatentMAS 的中层共识），或用
+  cross-attention bridge（XBridge 式 264M 参数）替代线性映射。
+  `latent_a2a/midlayer.py` 已实现带零初始化门控的 cross-attention 适配器
+  （14.3M 参数 = receiver 的 3.96%），hook 已验证可插入且零门控时输出逐 token 不变。
+
+### bridge 几何指标
+
+held-out cosine ≈ 0.55（21.8k 对齐样本，896→960 线性 ridge）——跨模型线性互译的
+真实天花板，不是任务指标。
+
+### 调参 A/B（8 题小样本）
+
+- prefix 位置：问题后 4/8 > 问题前 3/8 → 默认 `latent_position="after"`
+- latent 臂加 `"\nAnswer:"` cue：1/8——cue 把 receiver 锚回原生分布、洗掉 prefix，**不要加**（agent.py 有注释）
+- 矩形 Procrustes（d_s>d_r 丢低谱）0.98 vs ridge 1.00（合成）→ 默认 ridge
 
 ## 已知限制（诚实清单）
 

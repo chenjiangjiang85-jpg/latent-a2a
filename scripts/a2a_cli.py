@@ -28,7 +28,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from latent_a2a.client import (  # noqa: E402
     get_card, reply_parts, reply_text, send_task,
 )
-from latent_a2a.wire import LATENT_TYPE, TEXT_TYPE, part_bytes  # noqa: E402
+from latent_a2a.wire import (  # noqa: E402
+    DIST_TYPE, LATENT_TYPE, TEXT_TYPE, part_bytes,
+)
 
 
 def fetch(url: str):
@@ -41,7 +43,10 @@ def main() -> None:
     ap.add_argument("--directory", required=True, help="http://IP:PORT of the directory")
     ap.add_argument("action", choices=["list", "card", "ask"])
     ap.add_argument("arg", nargs="?", help="question (ask) or agent name (card)")
-    ap.add_argument("--channel", choices=["latent", "text"], default="latent")
+    ap.add_argument("--channel", choices=["dist", "latent", "text"], default="dist",
+                    help="dist = pre-sampling top-k (default); latent = post-sampling "
+                         "hidden + bridge; text = plain draft")
+    ap.add_argument("--dist-weight", type=float, default=1.0)
     ap.add_argument("--draft-tokens", type=int, default=48)
     ap.add_argument("--answer-tokens", type=int, default=32)
     args = ap.parse_args()
@@ -51,10 +56,17 @@ def main() -> None:
     if args.action == "list":
         for p in peers:
             c = p.get("card", {})
-            lat = "latent" if c.get("canReceiveLatent") else "text-only"
+            caps = []
+            if c.get("canReceiveDist"):
+                caps.append("dist")
+            if c.get("canReceiveLatent"):
+                caps.append("latent")
+            if not caps:
+                caps.append("text-only")
             ch = c.get("latentChannel")
             chs = f" sendsHidden={ch['hiddenDim']}d" if ch else ""
-            print(f"{p['url']:40s} {c.get('name','?'):20s} role={c.get('role','?'):9s} {lat}{chs}")
+            print(f"{p['url']:40s} {c.get('name','?'):20s} role={c.get('role','?'):9s} "
+                  f"recv={'+'.join(caps)}{chs}")
         return
 
     if args.action == "card":
@@ -87,18 +99,25 @@ def main() -> None:
     parts = reply_parts(src)
     draft = next((p["text"] for p in parts if p["type"] == TEXT_TYPE), "")
     latent = next((p for p in parts if p["type"] == LATENT_TYPE), None)
+    dist = next((p for p in parts if p["type"] == DIST_TYPE), None)
     print(f"[sender ] {src['stats']['seconds']:.2f}s  draft: {draft!r}")
 
-    if args.channel == "latent" and latent is not None:
-        t1 = time.time()
-        res = send_task(by_role["receiver"], question=q, parts=[latent])
-        print(f"[wire   ] latent {latent['shape']} fp16 = {part_bytes(latent):,} B on the wire")
+    recv_card = get_card(by_role["receiver"])
+    sent_parts = []
+    if args.channel == "dist" and dist is not None and recv_card.get("canReceiveDist"):
+        sent_parts.append(dist)
+        print(f"[wire   ] dist top-{dist['shape'][1]} pre-sampling = "
+              f"{part_bytes(dist):,} B  (no text on the wire)")
+    elif args.channel == "latent" and latent is not None:
+        sent_parts.append(latent)
+        print(f"[wire   ] latent {latent['shape']} fp16 = {part_bytes(latent):,} B")
     else:
-        t1 = time.time()
-        res = send_task(by_role["receiver"], question=q, parts=[
-            {"type": TEXT_TYPE, "text": "A stronger model drafted:\n" + draft}])
-        print(f"[wire   ] text draft = {len(draft.encode()):,} B on the wire")
+        sent_parts.append({"type": TEXT_TYPE,
+                           "text": "A stronger model drafted:\n" + draft})
+        print(f"[wire   ] text draft = {len(draft.encode()):,} B")
 
+    t1 = time.time()
+    res = send_task(by_role["receiver"], question=q, parts=sent_parts)
     ans = reply_text(res)
     print(f"[receiver] {res['stats']['seconds']:.2f}s ({res['stats']['mode']})")
     print(f"[answer ] {ans}")

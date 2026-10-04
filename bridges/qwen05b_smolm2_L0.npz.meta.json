@@ -1,0 +1,19 @@
+{
+  "bridge_format": 1,
+  "bridge_id": "Qwen2.5-0.5B-Instruct__SmolLM2-360M-Instruct__ridge",
+  "method": "ridge",
+  "sender_model": "models/Qwen2.5-0.5B-Instruct",
+  "receiver_model": "models/SmolLM2-360M-Instruct",
+  "src_dim": 896,
+  "tgt_dim": 960,
+  "tgt_rms": 0.12168930470943451,
+  "corpus": "data/calibration.txt",
+  "train_sentences": 890,
+  "train_pairs": 21819,
+  "ridge_lam": 0.0001,
+  "heldout": {
+    "pairs": 260,
+    "cosine_mean": 0.8415716886520386,
+    "cosine_median": 0.9408595561981201
+  }
+}

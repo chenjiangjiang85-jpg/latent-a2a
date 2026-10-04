@@ -71,7 +71,8 @@ def main() -> None:
     sender = LatentAgent("sender-qwen", SENDER_MODEL, role="sender",
                          bridge=bridge, max_new_tokens=48)
     receiver = LatentAgent("receiver-smolm", RECEIVER_MODEL, role="receiver",
-                           bridge=bridge, max_new_tokens=32)
+                           bridge=bridge, sender_tokenizer=SENDER_MODEL,
+                           max_new_tokens=32)
     print("models loaded (frozen).", flush=True)
 
     ddir = make_directory_server(args.host, args.dir_port)

@@ -80,18 +80,19 @@ def make_agent_server(agent: LatentAgent, host: str = "127.0.0.1", port: int = 0
             question = msg.get("question", "")
 
             if agent.role in ("sender", "both") and not any(
-                p.get("type") == "latent" for p in parts
+                p.get("type") in ("latent", "dist") for p in parts
             ):
-                # sender endpoint: produce draft + latent payload
+                # sender endpoint: produce draft + latent + dist payloads
                 out = agent.draft_reply(
                     question or "\n".join(p.get("text", "") for p in parts),
-                    include_latent=True,
+                    include_latent=True, include_dist=True,
                 )
                 result = {
                     "status": "completed",
                     "taskId": uuid.uuid4().hex[:12],
                     "artifacts": [{"parts": out["parts"]}],
                     "stats": {"hiddenShape": out["hidden_shape"],
+                              "distShape": out["dist_shape"],
                               "latentB64Bytes": out["latent_b64_bytes"],
                               "seconds": out["seconds"]},
                 }

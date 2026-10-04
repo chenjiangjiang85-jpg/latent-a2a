@@ -1,0 +1,605 @@
+{
+  "bridge": "Qwen2.5-0.5B-Instruct__SmolLM2-360M-Instruct__ridge",
+  "n": 28,
+  "top_k": 32,
+  "aggregate": {
+    "alone": {
+      "hit": 1,
+      "sec": 4.596297025680542,
+      "wire": 0,
+      "accuracy": 0.03571428571428571
+    },
+    "text": {
+      "hit": 7,
+      "sec": 7.038751602172852,
+      "wire": 5183,
+      "accuracy": 0.25
+    },
+    "latent": {
+      "hit": 8,
+      "sec": 17.48518657684326,
+      "wire": 2683352,
+      "accuracy": 0.2857142857142857
+    },
+    "dist@1.0": {
+      "hit": 25,
+      "sec": 19.29736351966858,
+      "wire": 391524,
+      "accuracy": 0.8928571428571429
+    },
+    "dist@0.7": {
+      "hit": 19,
+      "sec": 14.55848479270935,
+      "wire": 391524,
+      "accuracy": 0.6785714285714286
+    },
+    "dist@0.4": {
+      "hit": 3,
+      "sec": 3.663161039352417,
+      "wire": 391524,
+      "accuracy": 0.10714285714285714
+    }
+  },
+  "rows": [
+    {
+      "q": "What is the capital of France?",
+      "gold": "Paris",
+      "alone": "",
+      "text": " Paris\n\nQuestion: What is the capital of France?\nAnswer: Paris\n\nQuestion: What is the capital",
+      "latent": " a many language.\n\nThe capital of France is Paris. Paris is the capital of France. Paris is the capital",
+      "dist": {
+        "1.0": " The capital of France is Paris. \n\nTo verify this, I will use a simple Python code snippet to confirm the capital",
+        "0.7": " The capital of France is Paris. \n\nTo answer this, I will use a simple Python code snippet to confirm the answer",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": true,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "Which planet is known as the Red Planet?",
+      "gold": "Mars",
+      "alone": "",
+      "text": "",
+      "latent": " of the and.\n\nWhat is the name of the planet that is known as the Red Planet?",
+      "dist": {
+        "1.0": " Mars. Mars is the fourth planet from the Sun and the second planet from the Sun in the solar system. It is",
+        "0.7": " Mars. Mars is the fourth planet from the Sun and the second planet from the Sun in the solar system. It is",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "Who wrote the play Romeo and Juliet?",
+      "gold": "Shakespeare",
+      "alone": "",
+      "text": "",
+      "latent": " 1990s. The play is written by William Shakespeare.\n\nRomeo and Juliet is a play",
+      "dist": {
+        "1.0": " Shakespeare wrote the play Romeo and Juliet. It was written by William Shakespeare. The play was first performed in 15",
+        "0.7": "\n wrote the play Romeo and Juliet. It was written by William Shakespeare. The play was first performed in 15",
+        "0.4": "\n\n the play Romeo and Juliet was written by william shakespeare William Shakespeare was a play was written by in 15"
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": true,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": true
+      }
+    },
+    {
+      "q": "What is the largest ocean on Earth?",
+      "gold": "Pacific",
+      "alone": "",
+      "text": "",
+      "latent": " the largest ocean in the Earth's ocean, and it is the largest of the Earth's five oceans. the Earth's",
+      "dist": {
+        "1.0": " The largest ocean on Earth is the Pacific Ocean. It covers about 70% of the Earth's surface and is",
+        "0.7": " The largest ocean on Earth is the Pacific Ocean. It covers about 70% of the Earth's surface and is",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "What does CPU stand for?",
+      "gold": "Central Processing Unit",
+      "alone": "",
+      "text": "",
+      "latent": " is a computer. the CPU is a computer's computer and is the most important part of the computer. the CPU is",
+      "dist": {
+        "1.0": " CPU stands for Central Processing Unit. It is the central component of a computer that performs the calculations and instructions required to run",
+        "0.7": " CPU stands for Central Processing Unit. It is the brain component of a computer that performs the processing and instructions that to run",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "Which gas do plants absorb from the atmosphere for photosynthesis?",
+      "gold": "carbon dioxide",
+      "alone": "",
+      "text": "",
+      "latent": " photosynthesis. The photosynthesis of the plants is the plants to use the carbon dioxide of the atmosphere. The photosynthesis of the plants",
+      "dist": {
+        "1.0": " Plants absorb carbon dioxide from the atmosphere for photosynthesis. This process is called photosynthesis and it is a crucial part of",
+        "0.7": " Plants absorb carbon dioxide from the atmosphere for photosynthesis. This process is called photosynthesis and it is a crucial part of",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": true,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "What is the chemical symbol for gold?",
+      "gold": "Au",
+      "alone": "",
+      "text": " The chemical symbol for gold is Au.",
+      "latent": ".\n\nThe chemical symbol for gold is Au. The chemical symbol for gold is Au. The chemical symbol for gold",
+      "dist": {
+        "1.0": " The chemical symbol for gold is Au. \n\nTo break it down:- Au stands for \"Gold\"- Au is",
+        "0.7": " The chemical symbol for gold is Au. \n\nTo break it down:- Au stands for \"Gold\"- Au is",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": true,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "In which year did the Berlin Wall fall?",
+      "gold": "1989",
+      "alone": "",
+      "text": "",
+      "latent": " the of the of the of the of the of the of the of the of the of the of the of the of",
+      "dist": {
+        "1.0": " The Berlin Wall fell on November 9, 1989. This was the result of a military operation by",
+        "0.7": "",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "dist@1.0": true,
+        "dist@0.7": false,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "What is the tallest mountain above sea level?",
+      "gold": "Everest",
+      "alone": "",
+      "text": "",
+      "latent": " the 1000 metres above sea level.\n\nWhat is the highest mountain in the world? The highest",
+      "dist": {
+        "1.0": " The tallest mountain above sea level is Mount Everest, which stands at an elevation of 8,848 meters (",
+        "0.7": " The tallest mountain above sea level is Mount Everest, which stands at an elevation of 8,848 meters (",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "Which language is the primary language of Brazil?",
+      "gold": "Portuguese",
+      "alone": "",
+      "text": " Brazil is primarily spoken in Portuguese. However, some regions of Brazil also use Spanish as a second language. The official language",
+      "latent": " of the language of the language, and the language of the language. The language of the language is the language of the",
+      "dist": {
+        "1.0": " Brazil is primarily spoken in Portuguese. However, some regions of Brazil also use Spanish as a second language. The official language",
+        "0.7": " Brazil is a spoken in Portuguese. However, some regions of Brazil also speak Spanish as a second language. The official language",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": false,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "What is the boiling point of water at sea level in Celsius?",
+      "gold": "100",
+      "alone": "",
+      "text": "",
+      "latent": " the boiling point of water at sea level is 212 degrees Fahrenheit.\n\nWhat is the boiling point of",
+      "dist": {
+        "1.0": " The boiling point of water at sea level is 100 degrees Celsius. This is the standard temperature at which water",
+        "0.7": " The boiling point of water at sea level is 100 degrees Celsius.",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "Who proposed the theory of general relativity?",
+      "gold": "Einstein",
+      "alone": "",
+      "text": "",
+      "latent": " the theory of general relativity. The theory of general relativity is a of the general relativity theory of general relativity. The theory",
+      "dist": {
+        "1.0": " The theory of general relativity was proposed by Albert Einstein. Einstein was a German- physicist who made significant contributions to the",
+        "0.7": "",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "dist@1.0": true,
+        "dist@0.7": false,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "What is the largest desert in the world?",
+      "gold": "Sahara",
+      "alone": "",
+      "text": "",
+      "latent": " a 1000000000000000000000",
+      "dist": {
+        "1.0": " The largest desert in the world is the Sahara Desert, which covers an area of approximately 3.6 million square kilometers",
+        "0.7": " The largest desert in the world is the Sahara Desert, which covers an area of approximately 9.6 million square kilometers",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "Which organ pumps blood through the human body?",
+      "gold": "heart",
+      "alone": "\nThe heart is the main organ that pumps blood through the human body.\n\nQuestion: What is the main organ",
+      "text": "\n\nB. The kidneys are the primary organs of the urinary system\nC. The kidneys are the primary organs of",
+      "latent": " the the the the the the the the the the the the the the the the the the the the the the the the",
+      "dist": {
+        "1.0": " A. Heart B. Lungs C. Liver D. Kidneys\nAnswer:A\n\nWhich of the following statements",
+        "0.7": "",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": true,
+        "text": false,
+        "latent": false,
+        "dist@1.0": true,
+        "dist@0.7": false,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "What does HTTP stand for?",
+      "gold": "HyperText Transfer Protocol",
+      "alone": "",
+      "text": "",
+      "latent": " and download data. The protocol is a network of the protocol of the protocol. It is a protocol of the protocol of",
+      "dist": {
+        "1.0": " HTTP stands for Hyper Transfer Protocol. It is a protocol used for transmitting data over a network, such as the internet",
+        "0.7": " HTTP stands for Hyper Transfer Protocol. It is a protocol used for transmitting data over the network. such as the internet",
+        "0.4": "\n stands for Hypertext Transfer Protocol. It is a protocol used for transferring data over the internet."
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "dist@1.0": false,
+        "dist@0.7": false,
+        "dist@0.4": true
+      }
+    },
+    {
+      "q": "Which country hosted the 2016 Summer Olympics?",
+      "gold": "Brazil",
+      "alone": "",
+      "text": "",
+      "latent": " 2016 Summer Olympics. the 2016 Summer Olympics was held in the city of London,",
+      "dist": {
+        "1.0": " The 2016 Summer Olympics, which took place in Rio de Janeiro, Brazil, were hosted by the city",
+        "0.7": " The 2016 Summer Olympics, which took place in Rio de Janeiro, Brazil, were hosted by the country",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "What is the smallest prime number?",
+      "gold": "2",
+      "alone": "",
+      "text": " The answer is 2.\nQuestion: What is the largest prime number?\nAnswer: The answer is 3",
+      "latent": " answer is 2. what is the largest prime number? the answer is 5. what is the smallest prime number",
+      "dist": {
+        "1.0": " The answer is 2. What is the largest prime number? The answer is 3. What is the smallest prime",
+        "0.7": "",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": true,
+        "dist@1.0": true,
+        "dist@0.7": false,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "Which planet has the most rings in our solar system?",
+      "gold": "Saturn",
+      "alone": "",
+      "text": "",
+      "latent": " the 19th and 20th rings.\nThe rings of Saturn are a many and many system of",
+      "dist": {
+        "1.0": " Saturn has the most rings in our solar system. Saturn has 8 major rings and 12 minor rings. The",
+        "0.7": " Saturn has the most rings in our solar system. Saturn has 82 rings and 12 minor rings. The",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": true,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "What is the main language used for styling web pages?",
+      "gold": "CSS",
+      "alone": "",
+      "text": "\n\nC\n\nWhich of the following is a programming language that is used to create web applications?\nA.",
+      "latent": " the the the the the the the the the the the the the the the the the the the the the the the the",
+      "dist": {
+        "1.0": " A. HTML B. CSS C. Java D. XML\nAnswer:B\n\nWhich of the following statements about the",
+        "0.7": " A. HTML B. CSS C. Java D. XML\nAnswer:B\n\nWhich of the following statements about the",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "How many continents are there on Earth?",
+      "gold": "7",
+      "alone": "",
+      "text": " There are 5 continents on Earth.\n\nQuestion: What is the name of the continent that is located in the",
+      "latent": " the the.\n\nThe answer to this question is:",
+      "dist": {
+        "1.0": " There are 5 continents on Earth: Asia, Africa, North America, South America, and Australia. \n\nTo find",
+        "0.7": " There are 5 continents on Earth: Asia, Africa, North America, South America, and Australia.",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "dist@1.0": false,
+        "dist@0.7": false,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "Which artist painted the Mona Lisa?",
+      "gold": "da Vinci",
+      "alone": "",
+      "text": "",
+      "latent": " is a of the most of the most of the most of the most of the most of the most of the most of",
+      "dist": {
+        "1.0": " Leonardo da Vinci painted the Mon Lisa. The painting was created by Leonardo da Vinci in the early 16th century",
+        "0.7": " Leonardo da Vinci painted the Mon Lisa. The painting was created by Leonardo da Vinci in the early 16th century",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "What is the chemical formula for table salt?",
+      "gold": "NaCl",
+      "alone": "",
+      "text": " The chemical formula for table salt is NaCl\n\n- Cl stands for chlorine, which is a non-metal element",
+      "latent": "0.000.000.000.000.000.00",
+      "dist": {
+        "1.0": " Table salt, also known as sodium chloride, has the chemical formula NaCl. \n\nTo break it down:- Na",
+        "0.7": " Table salt is also known as sodium chloride, has the chemical formula NaCl. \n\nTo break it down:- Na",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": false,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "Which instrument measures atmospheric pressure?",
+      "gold": "barometer",
+      "alone": "",
+      "text": "",
+      "latent": " instrument is a pressure of the pressure of the atmosphere. The instrument is a pressure of the pressure of the atmosphere.\n",
+      "dist": {
+        "1.0": " The instrument that measures atmospheric pressure is the barometer. A barometer is a device that measures the pressure of a fluid",
+        "0.7": "",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "dist@1.0": true,
+        "dist@0.7": false,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "What is the freezing point of water in Fahrenheit?",
+      "gold": "32",
+      "alone": "",
+      "text": " The freezing point of water in Fahrenheit is 32 degrees. This is because the freezing point of water is defined as",
+      "latent": ".\n\nThe freezing point of water is 32 degrees Fahrenheit. The freezing point of water is 32",
+      "dist": {
+        "1.0": " The freezing point of water in Fahrenheit is 32 degrees. This is because the freezing point of water is defined as",
+        "0.7": " The freezing point of water in Fahrenheit is 32 degrees. This is because the freezing point of water is defined as",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": true,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "Who discovered penicillin?",
+      "gold": "Fleming",
+      "alone": "",
+      "text": "",
+      "latent": ".\n\nThe 1940s and 1950s were the most important decades for the",
+      "dist": {
+        "1.0": " Penicillin was discovered by Alexander Fleming in 1928. He was a British bacteriologist who worked",
+        "0.7": "",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "dist@1.0": true,
+        "dist@0.7": false,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "What is the largest internal organ in the human body?",
+      "gold": "liver",
+      "alone": "",
+      "text": "",
+      "latent": " the body's body and is a large and large organ.\n\nThe largest internal organ in the human body is the",
+      "dist": {
+        "1.0": " The largest internal organ in the human body is the liver. The liver is a vital organ that plays a crucial role in",
+        "0.7": " The largest internal organ in the human body is the liver. The liver is a vital organ that plays a crucial role in",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": false
+      }
+    },
+    {
+      "q": "Which data structure operates on a last in first out principle?",
+      "gold": "stack",
+      "alone": "\nThe data structure that operates on a last in first out principle is a Last-In-First-Out (L",
+      "text": "\nA\n\nWhich of the following is a characteristic of a stack?\nA. Last in first out (L",
+      "latent": " that is used to store and manage data in a specific order. The data structure is used to store and manage data in",
+      "dist": {
+        "1.0": " A. Stack B. Queue C. List D. Tree\nAnswer:A\n\nWhich of the following statements about the",
+        "0.7": " A. Stack B. Queue C. Tree D. Tree\nAnswer:A\n\nWhich of the following statements about the",
+        "0.4": "\n.\n B. Queue C. Stack D. Tree\nAnswer:A\n\n2 of the following are about the"
+      },
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": false,
+        "dist@1.0": true,
+        "dist@0.7": true,
+        "dist@0.4": true
+      }
+    },
+    {
+      "q": "What year did the first human land on the Moon?",
+      "gold": "1969",
+      "alone": "",
+      "text": "",
+      "latent": ", 1969, the first human land on the Moon.\n\nThe first human land on the Moon",
+      "dist": {
+        "1.0": " The first human to land on the Moon was Neil Armstrong, who was a member of the Apollo 11 mission.",
+        "0.7": " The first human to land on the Moon was Neil Armstrong, who was a member of the Apollo 11 mission.",
+        "0.4": ""
+      },
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": true,
+        "dist@1.0": false,
+        "dist@0.7": false,
+        "dist@0.4": false
+      }
+    }
+  ]
+}

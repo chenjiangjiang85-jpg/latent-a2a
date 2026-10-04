@@ -118,7 +118,15 @@ class Bridge:
     # -- transform ----------------------------------------------------------
     def apply(self, S: np.ndarray, *, anchor: Optional[np.ndarray] = None,
               alpha: float = 0.0) -> np.ndarray:
-        """S [K, d_s] float -> aligned prefix [K, d_r] float32."""
+        """S [K, d_s] float -> aligned prefix [K, d_r] float32.
+
+        DO NOT select a bridge by `fit_report` cosine. Measured on this machine
+        (Qwen2.5-0.5B -> SmolLM2-360M, 28 questions): a bridge fitted on the
+        sender's EMBEDDING layer scores held-out cosine 0.8416 but only 10.7%
+        end-to-end, while a bridge fitted on the LAST layer scores cosine
+        0.5519 and 28.6%. Geometry and task quality point in opposite
+        directions. Always pick by downstream task output.
+        """
         X = np.asarray(S, dtype=np.float32)
         if self.src_mean is not None:
             X = X - self.src_mean
