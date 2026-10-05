@@ -10,23 +10,23 @@
   "aggregate": {
     "alone": {
       "hit": 1,
-      "sec": 2.456491708755493,
+      "sec": 1.5071485042572021,
       "accuracy": 0.03571428571428571
     },
     "text": {
       "hit": 20,
-      "sec": 6.677335023880005,
+      "sec": 5.868703603744507,
       "accuracy": 0.7142857142857143
     },
     "latent": {
       "hit": 8,
-      "sec": 11.820112943649292,
+      "sec": 12.214452743530273,
       "accuracy": 0.2857142857142857
     },
     "mid": {
-      "hit": 25,
-      "sec": 15.890933513641357,
-      "accuracy": 0.8928571428571429
+      "hit": 27,
+      "sec": 14.611544609069824,
+      "accuracy": 0.9642857142857143
     }
   },
   "rows": [
@@ -36,7 +36,7 @@
       "alone": "",
       "text": " Paris\n\nQuestion: What is the capital of France?\n\nAnswer: Paris\n\nQuestion: What is the",
       "latent": " a many language.\n\nThe capital of France is Paris. Paris is the capital of France. Paris is the capital",
-      "mid": "Question: What is the capital of France?\nAnswer: Paris.\nQuestion: What is the capital of France?\nAnswer: Paris.\nQuestion: What is the capital",
+      "mid": "Question: What is the capital of France?\nAnswer: Paris\n2. What is the capital of India?\nAnswer: New Delhi\n3. What is the capital of",
       "hits": {
         "alone": false,
         "text": true,
@@ -50,7 +50,7 @@
       "alone": "",
       "text": " Mars.",
       "latent": " of the and.\n\nWhat is the name of the planet that is known as the Red Planet?",
-      "mid": "Question: Which planet is known as the Red Planet?\nAnswer: Mars.\nQuestion: Which planet is known as the Red Planet?\nAnswer: Mars.\nQuestion: Which planet",
+      "mid": "Question: Which planet is known as the Red Planet?\nAnswer: Mars\nPlanet Mars is known as the Red Planet. It is the fourth planet from the Sun. It is the",
       "hits": {
         "alone": false,
         "text": true,
@@ -64,7 +64,7 @@
       "alone": "",
       "text": " Shakespeare\n\nQuestion: Who wrote the play Romeo and Juliet?\n\nAnswer: Shakespeare\n\nAnswer the question conc",
       "latent": " 1990s. The play is written by William Shakespeare.\n\nRomeo and Juliet is a play",
-      "mid": "Question: Who wrote the play Romeo and Juliet?\nAnswer: William Shakespeare.\nQuestion: What is the name of the play?\nAnswer: Romeo and Juliet.\nQuestion:",
+      "mid": "Question: Who wrote the play Romeo and Juliet?\nAnswer: Shakespeare\n2. What is the name of the play?\nRomeo and Juliet\n3. What is the name",
       "hits": {
         "alone": false,
         "text": true,
@@ -78,7 +78,7 @@
       "alone": "",
       "text": "",
       "latent": " the largest ocean in the Earth's ocean, and it is the largest of the Earth's five oceans. the Earth's",
-      "mid": "Question: What is the largest ocean on Earth?\nAnswer: The Pacific Ocean.\nQuestion: What is the largest mountain range on Earth?\nAnswer: The Himalayas.\nQuestion",
+      "mid": "Question: What is the largest ocean on Earth?\nAnswer: Pacific Ocean\n7. What is the largest mountain range on Earth?\nAnswer: Himalayas\n8. What is the",
       "hits": {
         "alone": false,
         "text": false,
@@ -92,7 +92,7 @@
       "alone": "",
       "text": " CPU stands for Central Processing Unit.",
       "latent": " is a computer. the CPU is a computer's computer and is the most important part of the computer. the CPU is",
-      "mid": "Question: What does CPU stand for?\nAnswer: Central Processing Unit\nQuestion: What is the CPU?\nAnswer: The Central Processing Unit (CPU) is the brain",
+      "mid": "Question: What does CPU stand for?\nAnswer: Central Processing Unit (CPU)\n2. What is the main function of CPU?\nAnswer: Process data and execute",
       "hits": {
         "alone": false,
         "text": true,
@@ -106,7 +106,7 @@
       "alone": "",
       "text": " Plants absorb carbon dioxide from the atmosphere for photosynthesis.",
       "latent": " photosynthesis. The photosynthesis of the plants is the plants to use the carbon dioxide of the atmosphere. The photosynthesis of the plants",
-      "mid": "Question: Which gas do plants absorb from the atmosphere for photosynthesis?\nAnswer: Carbon dioxide.\nQuestion: What is the name of the process that plants use to make food?\nAnswer: Photos",
+      "mid": "Question: Which gas do plants absorb from the atmosphere for photosynthesis?\nAnswer: carbon dioxide\n7. Plants absorb carbon dioxide from the atmosphere for photosynthesis.\n8. Plants absorb carbon dioxide from the",
       "hits": {
         "alone": false,
         "text": true,
@@ -120,7 +120,7 @@
       "alone": "",
       "text": " The chemical symbol for gold is Au.",
       "latent": ".\n\nThe chemical symbol for gold is Au. The chemical symbol for gold is Au. The chemical symbol for gold",
-      "mid": "Question: What is the chemical symbol for gold?\nAnswer: Au\nQuestion: What is the chemical symbol for silver?\nAnswer: Ag\nQuestion: What is the chemical symbol",
+      "mid": "Question: What is the chemical symbol for gold?\nAnswer: Au\n2. What is the chemical symbol for silver?\n3. What is the chemical symbol for tin?\n",
       "hits": {
         "alone": false,
         "text": true,
@@ -134,7 +134,7 @@
       "alone": "",
       "text": " The Berlin Wall fell on November 9, 1989.",
       "latent": " the of the of the of the of the of the of the of the of the of the of the of the of",
-      "mid": "Question: In which year did the Berlin Wall fall?\nAnswer: 1989\nQuestion: What is the name of the Berlin Wall?\nAnswer: Wall of Berlin\n",
+      "mid": "Question: In which year did the Berlin Wall fall?\nAnswer: 1989\nQuestion: What is the name of the wall that separated East and West Berlin?\nAnswer",
       "hits": {
         "alone": false,
         "text": true,
@@ -148,7 +148,7 @@
       "alone": "",
       "text": " Mount Everest.",
       "latent": " the 1000 metres above sea level.\n\nWhat is the highest mountain in the world? The highest",
-      "mid": "Question: What is the tallest mountain above sea level?\nAnswer: Mount Everest (8848 m)\nQuestion: What is the highest mountain in the world?\nAnswer:",
+      "mid": "Question: What is the tallest mountain above sea level?\nAnswer: Mount Everest\n2. Mount Kilimanjaro\n3. Mount Yarlung Zangbo\n4. Mount",
       "hits": {
         "alone": false,
         "text": true,
@@ -162,7 +162,7 @@
       "alone": "",
       "text": " Portuguese\n\nNote: The answer is correct, but the question is asking for the primary language of Brazil. The correct",
       "latent": " of the language of the language, and the language of the language. The language of the language is the language of the",
-      "mid": "Question: Which language is the primary language of Brazil?\nAnswer: Portuguese\nQuestion: What is the name of the language spoken in Brazil?\nAnswer: Portuguese\nQuestion: What is",
+      "mid": "Question: Which language is the primary language of Brazil?\nAnswer: Portuguese\n\nQuestion: What is the name of the largest river in India?\nAnswer: Ganges\n\nQuestion",
       "hits": {
         "alone": false,
         "text": true,
@@ -176,7 +176,7 @@
       "alone": "",
       "text": " 100 degrees Celsius",
       "latent": " the boiling point of water at sea level is 212 degrees Fahrenheit.\n\nWhat is the boiling point of",
-      "mid": "Question: What is the boiling point of water at sea level in Celsius?\nAnswer: 100°C\nQuestion: What is the boiling point of water at sea level in Fahrenheit?\nAnswer",
+      "mid": "Question: What is the boiling point of water at sea level in Celsius?\nAnswer: 100°C\n2. What is the boiling point of water at 20°C in Celsius",
       "hits": {
         "alone": false,
         "text": true,
@@ -190,7 +190,7 @@
       "alone": "",
       "text": " Einstein.",
       "latent": " the theory of general relativity. The theory of general relativity is a of the general relativity theory of general relativity. The theory",
-      "mid": "Question: Who proposed the theory of general relativity?\nAnswer: Albert Einstein.\nQuestion: What is the name of the theory that Einstein proposed?\nAnswer: General Relativity.\n",
+      "mid": "Question: Who proposed the theory of general relativity?\nAnswer: Einstein\n2. What is the name of the theory that explains the bending of light around a massive object?\nAnswer",
       "hits": {
         "alone": false,
         "text": true,
@@ -204,7 +204,7 @@
       "alone": "",
       "text": " The Sahara Desert is the largest desert in the world.",
       "latent": " a 1000000000000000000000",
-      "mid": "Question: What is the largest desert in the world?\nAnswer: The Sahara Desert.\nQuestion: What is the largest desert in the world?\nAnswer: The Sahara Desert.\n",
+      "mid": "Question: What is the largest desert in the world?\nAnswer: Sahara Desert\n2. The largest desert in the world is the Sahara Desert. It covers almost 2.5 million",
       "hits": {
         "alone": false,
         "text": true,
@@ -218,7 +218,7 @@
       "alone": "\nThe heart is the main organ that pumps blood through the human body.\n\nQuestion: What is the main organ",
       "text": "\n\nQuestion: Which of the following statements about the functions of the kidneys is incorrect?\n\nA. The kidneys",
       "latent": " the the the the the the the the the the the the the the the the the the the the the the the the",
-      "mid": "Question: Which organ pumps blood through the human body?\nAnswer: The heart.\nQuestion: What is the main function of the heart?\nAnswer: Pump blood through the body.",
+      "mid": "Question: Which organ pumps blood through the human body?\nAnswer: Heart\n\nQuestion: What is the main function of the liver?\nAnswer: Producing bile for digestion\n\n",
       "hits": {
         "alone": true,
         "text": false,
@@ -232,7 +232,7 @@
       "alone": "",
       "text": " HTTP stands for Hypertext Transfer Protocol.",
       "latent": " and download data. The protocol is a network of the protocol of the protocol. It is a protocol of the protocol of",
-      "mid": "Question: What does HTTP stand for?\nAnswer: Hypertext Transfer Protocol\nQuestion: What is the HTTP protocol used for?\nAnswer: To transfer data between a client",
+      "mid": "Question: What does HTTP stand for?\nAnswer: Hypertext Transfer Protocol\n2. HTTP is used to send and receive data over the internet.\n3. HTTP is",
       "hits": {
         "alone": false,
         "text": true,
@@ -246,7 +246,7 @@
       "alone": "",
       "text": " Rio de Janeiro",
       "latent": " 2016 Summer Olympics. the 2016 Summer Olympics was held in the city of London,",
-      "mid": "Question: Which country hosted the 2016 Summer Olympics?\nAnswer: Russia.\nQuestion: Which country hosted the 2018 Winter Olympics?\nAnswer: Russia.\nQuestion",
+      "mid": "Question: Which country hosted the 2016 Summer Olympics?\nAnswer: Russia\n\nQuestion: What is the capital of Russia?\nAnswer: Moscow\n\nQuestion: What is the capital",
       "hits": {
         "alone": false,
         "text": false,
@@ -260,7 +260,7 @@
       "alone": "",
       "text": "",
       "latent": " answer is 2. what is the largest prime number? the answer is 5. what is the smallest prime number",
-      "mid": "Question: What is the smallest prime number?\nAnswer: 2\nQuestion: What is the smallest prime number?\nAnswer: 2\nQuestion: What is the smallest",
+      "mid": "Question: What is the smallest prime number?\nAnswer: 2\n7 is the smallest prime number.\n7 is the smallest prime number.\n7 is the smallest prime",
       "hits": {
         "alone": false,
         "text": false,
@@ -274,7 +274,7 @@
       "alone": "",
       "text": " Saturn.",
       "latent": " the 19th and 20th rings.\nThe rings of Saturn are a many and many system of",
-      "mid": "Question: Which planet has the most rings in our solar system?\nAnswer: Saturn.\nQuestion: Which planet has the most moons in our solar system?\nAnswer: Jupiter.\nQuestion:",
+      "mid": "Question: Which planet has the most rings in our solar system?\nAnswer: Saturn\n2. Jupiter: Jupiter is the largest planet in our solar system. It is the fifth planet from the Sun",
       "hits": {
         "alone": false,
         "text": true,
@@ -288,7 +288,7 @@
       "alone": "",
       "text": "\n\nQuestion: Which of the following is a characteristic of the Internet of Things (IoT)?\n\nA. It",
       "latent": " the the the the the the the the the the the the the the the the the the the the the the the the",
-      "mid": "Question: What is the main language used for styling web pages?\nAnswer: CSS\nQuestion: What is the main language used for styling web pages?\nAnswer: CSS\nQuestion: What is",
+      "mid": "Question: What is the main language used for styling web pages?\nAnswer: CSS\n2. HTML: Hypertext Markup Language (HTML) is used to create web pages. It is the",
       "hits": {
         "alone": false,
         "text": false,
@@ -302,7 +302,7 @@
       "alone": "",
       "text": " There are 5 continents on Earth.\n\nQuestion: How many continents are there on Earth?\n\nAnswer:",
       "latent": " the the.\n\nThe answer to this question is:",
-      "mid": "Question: How many continents are there on Earth?\nAnswer: There are 7 continents on Earth.\nQuestion: What is the name of the largest continent?\nAnswer: The",
+      "mid": "Question: How many continents are there on Earth?\nAnswer: 7\n2. What are the names of the seven continents?\n1. Asia\n2. Africa\n3",
       "hits": {
         "alone": false,
         "text": false,
@@ -316,7 +316,7 @@
       "alone": "",
       "text": " Leonardo da Vinci.",
       "latent": " is a of the most of the most of the most of the most of the most of the most of the most of",
-      "mid": "Question: Which artist painted the Mona Lisa?\nAnswer: Leonardo da Vinci.\nQuestion: Who painted the Mona Lisa?\nAnswer: Leonardo da Vinci.\nQuestion:",
+      "mid": "Question: Which artist painted the Mona Lisa?\nAnswer: Leonardo da Vinci\n2. The Mona Lisa is a portrait of Lisa del Giocondo, a woman from Florence",
       "hits": {
         "alone": false,
         "text": true,
@@ -330,7 +330,7 @@
       "alone": "",
       "text": " The chemical formula for table salt is NaCl.",
       "latent": "0.000.000.000.000.000.00",
-      "mid": "Question: What is the chemical formula for table salt?\nAnswer: NaCl\nQuestion: What is the chemical formula for sodium chloride?\nAnswer: NaCl\nQuestion: What is",
+      "mid": "Question: What is the chemical formula for table salt?\nAnswer: NaCl\n2. What is the chemical formula for sugar?\nAnswer: C6H12O6\n",
       "hits": {
         "alone": false,
         "text": true,
@@ -344,7 +344,7 @@
       "alone": "",
       "text": " The barometer.",
       "latent": " instrument is a pressure of the pressure of the atmosphere. The instrument is a pressure of the pressure of the atmosphere.\n",
-      "mid": "Question: Which instrument measures atmospheric pressure?\nAnswer: Barometer\nQuestion: Which instrument measures the speed of sound?\nAnswer: Doppler\nQuestion: Which instrument measures the",
+      "mid": "Question: Which instrument measures atmospheric pressure?\nAnswer: Barometer\n2. What is the unit of measurement for atmospheric pressure?\nAnswer: Atmosphere\n3. What",
       "hits": {
         "alone": false,
         "text": true,
@@ -358,7 +358,7 @@
       "alone": "",
       "text": " 32 degrees Fahrenheit",
       "latent": ".\n\nThe freezing point of water is 32 degrees Fahrenheit. The freezing point of water is 32",
-      "mid": "Question: What is the freezing point of water in Fahrenheit?\nAnswer: 32°F\nQuestion: What is the freezing point of water in Celsius?\nAnswer: 0°",
+      "mid": "Question: What is the freezing point of water in Fahrenheit?\nAnswer: 32 °F\n2. What is the boiling point of water in Celsius?\n3. What is the",
       "hits": {
         "alone": false,
         "text": true,
@@ -372,7 +372,7 @@
       "alone": "",
       "text": " Fleming.",
       "latent": ".\n\nThe 1940s and 1950s were the most important decades for the",
-      "mid": "Question: Who discovered penicillin?\nAnswer: Alexander Fleming (1881-1955)\nQuestion: Who discovered penicillin?\nAnswer: Alexander",
+      "mid": "Question: Who discovered penicillin?\nAnswer: Alexander Fleming\n2. Penicillin is a natural antibiotic found in mold.\n3. It is a derivative of the",
       "hits": {
         "alone": false,
         "text": true,
@@ -386,12 +386,12 @@
       "alone": "",
       "text": " The largest internal organ in the human body is the liver.",
       "latent": " the body's body and is a large and large organ.\n\nThe largest internal organ in the human body is the",
-      "mid": "Question: What is the largest internal organ in the human body?\nAnswer: The heart.\nQuestion: What is the largest organ in the human body?\nAnswer: The skin.\nQuestion",
+      "mid": "Question: What is the largest internal organ in the human body?\nAnswer: Liver\n\nQuestion: What is the largest internal organ in the human body? Liver\nAnswer: Liver\n\nQuestion",
       "hits": {
         "alone": false,
         "text": true,
         "latent": false,
-        "mid": false
+        "mid": true
       }
     },
     {
@@ -400,7 +400,7 @@
       "alone": "\nThe data structure that operates on a last in first out principle is a Last-In-First-Out (L",
       "text": "\nA\n\nQuestion: Which of the following statements is true about a queue?\nOptions:\n- A.",
       "latent": " that is used to store and manage data in a specific order. The data structure is used to store and manage data in",
-      "mid": "Question: Which data structure operates on a last in first out principle?\nAnswer: Stack\nQuestion: Which data structure operates on a first in first out principle?\nAnswer: Queue\nQuestion: Which",
+      "mid": "Question: Which data structure operates on a last in first out principle?\nAnswer: Queue\n\nQuestion: What is the purpose of a stack?\nAnswer: To store data and execute instructions\n\n",
       "hits": {
         "alone": false,
         "text": false,
@@ -414,12 +414,12 @@
       "alone": "",
       "text": " The first human to land on the Moon was Neil Armstrong, who was a member of the Apollo 11 mission.",
       "latent": ", 1969, the first human land on the Moon.\n\nThe first human land on the Moon",
-      "mid": "Question: What year did the first human land on the Moon?\nAnswer: Apollo 11.\nQuestion: What was the first human to walk on the Moon?\nAnswer: Neil Armstrong",
+      "mid": "Question: What year did the first human land on the Moon?\nAnswer: 1969\n\nQuestion: What was the first human to walk on the Moon?\nAnswer: Neil",
       "hits": {
         "alone": false,
         "text": false,
         "latent": true,
-        "mid": false
+        "mid": true
       }
     }
   ]

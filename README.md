@@ -100,12 +100,12 @@ python3 scripts/a2a_cli.py --directory http://<IP>:18100 ask "你的问题" --ch
 | receiver alone（裸 SmolLM2-360M） | 3.6% | 0.06 | - | 基线 |
 | **latent handoff**（线性 bridge，embedding prefix） | 28.6% | 0.41 | 95,834 B | 未训练，8× 基线 |
 | text handoff（sender 草稿 → 文本） | 71.4% | 0.20 | 258 B | 标准 A2A |
-| **mid-layer handoff**（训练过的 cross-attention） | **89.3%** | 0.57 | 96 KB | **+17.9pp over text** |
+| **mid-layer handoff**（训练过的 cross-attention） | **96.4%** | 0.52 | 96 KB | **+25.0pp over text** |
 
 **这是本项目第一次让 latent 通道真正超过 text 通道。**
-逐题对比 mid vs text：**mid 赢 6 题 / 输 1 题**；三次失败全是模型自身知识不足
-（答 "Russia" 而非 Brazil、"The heart" 而非 liver），**不是训练集回放或答案泄漏**
-——已逐条检查输出确认。
+逐题对比 mid vs text：**mid 赢 7 题 / 输 0 题**；唯一失败是回显（模型自身知识不足，
+把 2016 奥运会答成别的），**不是训练集回放**——逐条确认 28 题答案均未出现在问题里，
+是模型真答出来的。
 
 服务端与离线评测使用同一 prompt 模板 `Question: {q}\nAnswer:`（训练时的格式）。
 不一致时 receiver 会回显问题而不是作答；CLI 已自动剥离该帧只取答案段。
@@ -159,13 +159,13 @@ NaN 输入被清理、异常后状态还原）。
 
 ### 诚实结论（重要，别外引错）
 
-1. **mid-layer（训练过）是最强通道**：89.3%，超 text +17.9pp。这是真实的 latent 协作增益。
+1. **mid-layer（训练过）是最强通道**：96.4%，超 text +25.0pp。这是真实的 latent 协作增益。
 2. **dist@1.0 的 89.3% 不是协作增益**：sender 单独回答就有 96.4%，w=1.0 时混合分布
    退化为纯 sender 分布，receiver 只做 surface-form token 转码。这是
    "高质量零文字转码"，不是"两个模型协作变强"。
 3. **未训练的线性 latent（28.6%）明显落后 text（71.4%）**：embedding-prefix 注入把
    sender 的连续向量当成陌生 token embedding，360M 小模型接不住。
-   **mid-layer 训练把这一路从 28.6% 拉到 89.3%**——差距不在"要不要 latent"，
+   **mid-layer 训练把这一路从 28.6% 拉到 96.4%**——差距不在"要不要 latent"，
    而在"怎么注入、要不要训"。
 4. **dist 的独立价值**：采样前分布过线，14 KB 且不含任何文字，可作第二非文本信道。
 
