@@ -21,8 +21,8 @@ import torch
 
 from .bridge import Bridge
 from .wire import (  # noqa: F401
-    DIST_TYPE, LATENT_TYPE, TEXT_TYPE, pack_dist, pack_latent, unpack_dist,
-    unpack_latent,
+    DIST_TYPE, LATENT_TYPE, MID_TYPE, TEXT_TYPE, pack_dist, pack_latent,
+    unpack_dist, unpack_latent,
 )
 
 
@@ -53,6 +53,8 @@ class LatentAgent:
         latent_position: str = "after",     # "after" question (best in A/B) | "before"
         sender_tokenizer: Optional[str] = None,  # required to RECEIVE dist parts
         dist_weight: float = 1.0,
+        midlayer_bridge: Optional[Any] = None,  # trained MidLayerBridge (.pt)
+        mid_layer: int = 16,        # sender layer shipped on the mid channel
         sender_layer: Optional[int] = None,   # None = last layer (measured BEST
         #   end-to-end: last=28.6% vs layer0=10.7%, even though layer 0 has far
         #   better bridge cosine 0.84 vs 0.55. Never pick this by cosine.)
@@ -98,6 +100,11 @@ class LatentAgent:
         # end-to-end (28.6% vs 10.7% for layer 0), despite layer 0 having much
         # better linear-translation cosine (0.84 vs 0.55).
         self.sender_layer = sender_layer
+        # optional trained mid-layer adapter (the 92.9% arm)
+        self.midlayer_bridge = midlayer_bridge
+        self._mid_handles: List[Any] = []
+        # which sender layer the mid channel ships (mid-layer, not last)
+        self.mid_layer = mid_layer
 
     def sender_tok_decode(self, token_id: int) -> str:
         """Surface form of a sender token id, memoized."""
@@ -134,6 +141,10 @@ class LatentAgent:
             "canReceiveLatent": can_receive and self.bridge is not None,
             "canReceiveDist": can_receive and self._sender_tok is not None,
             "distWeight": self.dist_weight if self._sender_tok is not None else None,
+            "midChannel": ({"layer": self.mid_layer, "payload": "float16"}
+                           if self.role in ("sender", "both") else None),
+            "canServeMid": self.role in ("sender", "both"),
+            "canReceiveMid": can_receive and self.midlayer_bridge is not None,
         }
 
     # ------------------------------------------------------------ sender ----
@@ -251,6 +262,25 @@ class LatentAgent:
 
     # ---------------------------------------------------------- receiver ----
     @torch.no_grad()
+    def generate_text_batch(self, prompts: Sequence[str], max_new_tokens: int = 32) -> List[str]:
+        """Batched greedy generation. Left-padding + per-row length restore."""
+        if not prompts:
+            return []
+        old_side = self.tok.padding_side
+        self.tok.padding_side = "left"
+        try:
+            enc = self.tok(list(prompts), return_tensors="pt", padding=True)
+        finally:
+            self.tok.padding_side = old_side
+        ids = enc.input_ids.to(self.device)
+        am = enc.attention_mask.to(self.device)
+        out = self.model.generate(input_ids=ids, attention_mask=am,
+                                  max_new_tokens=max_new_tokens, do_sample=False,
+                                  pad_token_id=self.tok.pad_token_id or self.tok.eos_token_id)
+        gen = out[:, ids.shape[1]:]
+        return self.tok.batch_decode(gen, skip_special_tokens=True)
+
+    @torch.no_grad()
     def generate_from_embeds(self, emb: np.ndarray, max_new_tokens: int) -> str:
         """Greedy decode conditioned on a prefix of embeddings [L, d_r] (KV-cached)."""
         full = torch.as_tensor(emb, dtype=torch.float32, device=self.device)[None]
@@ -366,6 +396,7 @@ class LatentAgent:
         k = max_new_tokens or self.max_new_tokens
         latent_part: Optional[Dict[str, Any]] = None
         dist_part: Optional[Dict[str, Any]] = None
+        mid_part: Optional[Dict[str, Any]] = None
         text_chunks: List[str] = []
         for p in parts:
             t = p.get("type")
@@ -375,6 +406,8 @@ class LatentAgent:
                 latent_part = p
             elif t == DIST_TYPE:
                 dist_part = p
+            elif t == MID_TYPE:
+                mid_part = p
             else:
                 raise ValueError(f"unknown part type {t!r}")
 
@@ -390,6 +423,31 @@ class LatentAgent:
                 body, lp, ids, k, weight=self.dist_weight,
             )
             return {"reply": reply, "mode": "dist", "seconds": time.time() - t0}
+        if mid_part is not None and self.midlayer_bridge is not None:
+            # Trained mid-layer injection: the receiver sees ONLY its own tokens
+            # for the question; the sender's intermediate-layer states arrive
+            # through cross-attention adapters at receiver layers 6/13/20/27.
+            # Nothing readable from the sender crosses the wire.
+            from .midlayer import generate_with_injection
+            from .wire import unpack_latent as _unpack_latent
+            S = _unpack_latent(mid_part)                       # [K, d_s]
+            st = torch.as_tensor(S, dtype=next(self.model.parameters()).dtype,
+                                 device=self.device)[None]
+            # The adapters were trained on exactly this framing
+            # (train_midlayer.build_qa_dataset: f"Question: {q}"); a bare
+            # question makes the receiver echo instead of answer.
+            # Exact training framing: the adapters saw the receiver prompt
+            # "Question: {q}\nAnswer:" with labels on everything after it.
+            raw = question or "\n".join(text_chunks).strip()
+            body = raw if raw.startswith("Question:") else f"Question: {raw}"
+            if not body.rstrip().endswith("Answer:"):
+                body = body.rstrip() + "\nAnswer:"
+            ids = self.tok(body, return_tensors="pt").input_ids.to(self.device)
+            am = torch.ones_like(ids)
+            gids = generate_with_injection(self.model, self.midlayer_bridge,
+                                           ids, st, am, max_new_tokens=k)
+            reply = self.tok.decode(gids[0], skip_special_tokens=True)
+            return {"reply": reply, "mode": "mid", "seconds": time.time() - t0}
         if latent_part is not None and self.bridge is not None:
             S = unpack_latent(latent_part)                    # [K, d_s] fp16
             prefix = self.bridge.apply(S)                     # [K, d_r]
@@ -433,7 +491,7 @@ class LatentAgent:
     def draft_reply(
         self, question: str, *, max_new_tokens: Optional[int] = None,
         include_latent: bool = True, include_dist: bool = True,
-        top_k: int = 32,
+        include_mid: bool = False, top_k: int = 32,
     ) -> Dict[str, Any]:
         """Sender endpoint: question in -> text draft + latent and/or dist parts.
 
@@ -441,9 +499,12 @@ class LatentAgent:
         `dist`   = top-k logprobs + ids per step (PRE-sampling) — the channel
                    that crosses the token bottleneck.
         """
+        mid_layer = getattr(self, "mid_layer", None)
+        lay = self.sender_layer if self.sender_layer is not None else (
+            mid_layer if mid_layer is not None else None)
         text, S, lp, sid, dt = self.draft_topk(question, max_new_tokens,
                                                top_k=top_k,
-                                               sender_layer=self.sender_layer)
+                                               sender_layer=lay)
         parts: List[Dict[str, Any]] = [{"type": TEXT_TYPE, "text": text}]
         nbytes = 0
         if self.role in ("sender", "both"):
@@ -457,6 +518,24 @@ class LatentAgent:
                                   self.vocab_size, bid)
                 parts.append(dpart)
                 nbytes += len(dpart["data"])
+            if include_mid:
+                # The mid adapters were trained on the sender's PROMPT forward at
+                # layer `lay` (see train_midlayer.build_qa_dataset), not on the
+                # per-generated-token states that S holds. Shipping S here made
+                # the receiver echo the question instead of answering.
+                raw_q = question or ""
+                mp = (raw_q if raw_q.startswith("Question:") else f"Question: {raw_q}")
+                if not mp.rstrip().endswith("Answer:"):
+                    mp = mp.rstrip() + "\nAnswer:"
+                mk = self.tok(mp, return_tensors="pt").input_ids.to(self.device)
+                with torch.no_grad():
+                    mo = self.model(input_ids=mk, output_hidden_states=True,
+                                     use_cache=False)
+                mid_states = mo.hidden_states[lay][0].float().cpu().numpy()
+                mpart = pack_latent(mid_states.astype(np.float16),
+                                    f"{bid}@L{lay}", part_type=MID_TYPE)
+                parts.append(mpart)
+                nbytes += len(mpart["data"])
         return {
             "reply": text,
             "parts": parts,

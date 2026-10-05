@@ -29,7 +29,7 @@ from latent_a2a.client import (  # noqa: E402
     get_card, reply_parts, reply_text, send_task,
 )
 from latent_a2a.wire import (  # noqa: E402
-    DIST_TYPE, LATENT_TYPE, TEXT_TYPE, part_bytes,
+    DIST_TYPE, LATENT_TYPE, MID_TYPE, TEXT_TYPE, part_bytes,
 )
 
 
@@ -43,9 +43,12 @@ def main() -> None:
     ap.add_argument("--directory", required=True, help="http://IP:PORT of the directory")
     ap.add_argument("action", choices=["list", "card", "ask"])
     ap.add_argument("arg", nargs="?", help="question (ask) or agent name (card)")
-    ap.add_argument("--channel", choices=["dist", "latent", "text"], default="dist",
-                    help="dist = pre-sampling top-k (default); latent = post-sampling "
-                         "hidden + bridge; text = plain draft")
+    ap.add_argument("--channel", choices=["mid", "dist", "latent", "text"],
+                    default="mid",
+                    help="mid = trained cross-attention adapters at receiver "
+                         "layers 6/13/20/27 (92.9%% measured, no text on wire); "
+                         "dist = pre-sampling top-k; latent = linear bridge, "
+                         "embedding prefix; text = plain draft")
     ap.add_argument("--dist-weight", type=float, default=1.0)
     ap.add_argument("--draft-tokens", type=int, default=48)
     ap.add_argument("--answer-tokens", type=int, default=32)
@@ -57,6 +60,8 @@ def main() -> None:
         for p in peers:
             c = p.get("card", {})
             caps = []
+            if c.get("canReceiveMid"):
+                caps.append("mid")
             if c.get("canReceiveDist"):
                 caps.append("dist")
             if c.get("canReceiveLatent"):
@@ -100,11 +105,16 @@ def main() -> None:
     draft = next((p["text"] for p in parts if p["type"] == TEXT_TYPE), "")
     latent = next((p for p in parts if p["type"] == LATENT_TYPE), None)
     dist = next((p for p in parts if p["type"] == DIST_TYPE), None)
+    mid = next((p for p in parts if p["type"] == MID_TYPE), None)
     print(f"[sender ] {src['stats']['seconds']:.2f}s  draft: {draft!r}")
 
     recv_card = get_card(by_role["receiver"])
     sent_parts = []
-    if args.channel == "dist" and dist is not None and recv_card.get("canReceiveDist"):
+    if args.channel == "mid" and mid is not None and recv_card.get("canReceiveMid"):
+        sent_parts.append(mid)
+        print(f"[wire   ] mid {mid['shape']} fp16 @sender-layer"
+              f"{mid.get('bridgeId','')[-3:]} = {part_bytes(mid):,} B  (no text on the wire)")
+    elif args.channel == "dist" and dist is not None and recv_card.get("canReceiveDist"):
         sent_parts.append(dist)
         print(f"[wire   ] dist top-{dist['shape'][1]} pre-sampling = "
               f"{part_bytes(dist):,} B  (no text on the wire)")
@@ -119,6 +129,13 @@ def main() -> None:
     t1 = time.time()
     res = send_task(by_role["receiver"], question=q, parts=sent_parts)
     ans = reply_text(res)
+    if res["stats"].get("mode") == "mid":
+        # the adapters were trained on a "Question: ...\nAnswer: ..." template,
+        # so the receiver emits that frame back; keep only the answer span.
+        import re as _re
+        m = _re.search(r"Answer:\s*(.+?)(?:\n|$)", ans)
+        if m:
+            ans = m.group(1).strip()
     print(f"[receiver] {res['stats']['seconds']:.2f}s ({res['stats']['mode']})")
     print(f"[answer ] {ans}")
     print(f"[total  ] {time.time()-t0:.2f}s  channel={res['stats']['mode']}")

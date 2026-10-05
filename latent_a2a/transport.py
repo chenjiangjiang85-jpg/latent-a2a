@@ -87,13 +87,15 @@ def make_agent_server(agent: LatentAgent, host: str = "127.0.0.1", port: int = 0
             question = msg.get("question", "")
 
             if agent.role in ("sender", "both") and not any(
-                p.get("type") in ("latent", "dist") for p in parts
+                p.get("type") in ("latent", "dist", "mid") for p in parts
             ):
                 # sender endpoint: produce draft + latent + dist payloads
                 with lock:
                     out = agent.draft_reply(
                         question or "\n".join(p.get("text", "") for p in parts),
                         include_latent=True, include_dist=True,
+                        include_mid=(agent.sender_layer is None
+                                     or agent.sender_layer not in (0,)),
                     )
                 result = {
                     "status": "completed",

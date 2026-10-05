@@ -62,17 +62,37 @@ def main() -> None:
     ap.add_argument("--dir-port", type=int, default=18100)
     ap.add_argument("--sender-port", type=int, default=18101)
     ap.add_argument("--receiver-port", type=int, default=18102)
+    ap.add_argument("--mid-layer", type=int, default=16,
+                    help="sender layer shipped on the mid channel (16 = trained default)")
+    ap.add_argument("--no-mid", action="store_true",
+                    help="disable the trained mid-layer channel")
     args = ap.parse_args()
 
     bridge = Bridge.load(find_bridge())
     print(f"bridge: {bridge.bridge_id} ({bridge.method}) "
           f"{bridge.src_dim}d -> {bridge.tgt_dim}d", flush=True)
 
+    # Trained mid-layer adapters (bridges/midlayer.pt). Optional: the linear
+    # bridge and the text/dist channels keep working without it.
+    mid = None
+    mid_path = os.path.join(ROOT, "bridges", "midlayer.pt")
+    if os.path.exists(mid_path) and not args.no_mid:
+        from latent_a2a.midlayer import load_bridge
+        mid = load_bridge(mid_path)   # CPU; moved to the receiver's device below
+
     sender = LatentAgent("sender-qwen", SENDER_MODEL, role="sender",
-                         bridge=bridge, max_new_tokens=48)
+                         bridge=bridge, max_new_tokens=48,
+                         mid_layer=args.mid_layer)
     receiver = LatentAgent("receiver-smolm", RECEIVER_MODEL, role="receiver",
                            bridge=bridge, sender_tokenizer=SENDER_MODEL,
-                           max_new_tokens=32)
+                           midlayer_bridge=mid, max_new_tokens=32)
+    if receiver.midlayer_bridge is not None:
+        receiver.midlayer_bridge = receiver.midlayer_bridge.to(
+            device=receiver.device,
+            dtype=next(receiver.model.parameters()).dtype)
+        print(f"mid-layer bridge loaded: layers "
+              f"{receiver.midlayer_bridge.insert_layers}, gates "
+              f"{[round(float(receiver.midlayer_bridge.blocks[k].gate.item()), 3) for k in receiver.midlayer_bridge.blocks]}")
     print("models loaded (frozen).", flush=True)
 
     ddir = make_directory_server(args.host, args.dir_port)

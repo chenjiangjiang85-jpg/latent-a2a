@@ -91,20 +91,47 @@ python3 scripts/a2a_cli.py --directory http://<IP>:18100 ask "你的问题" --ch
   压缩通道必须重新端到端验证。
 - 评测只看 receiver 的任务输出；bridge held-out cosine 只是几何诊断。
 
-## 当前实测（本机 MPS，28 题，greedy）
+## 当前实测（本机 MPS，28 题，greedy，`data/eval_midlayer.json`）
 
-### 六臂对比（`data/eval_results_dist.json`）
+### 四臂对比 — 训练的 mid-layer bridge 是目前最强通道
 
 | 臂 | 准确率 | s/case | wire B/case | 说明 |
 |---|---|---|---|---|
-| receiver alone（裸 SmolLM2-360M） | 3.6% | 0.16 | - | 基线 |
-| **text handoff**（修复 prompt 后） | **85.7%** | 0.25 | 258 B | 标准 A2A |
-| **latent handoff**（hidden + bridge） | 28.6% | 0.62 | 95,834 B | 真协作增益，8× 基线 |
-| dist handoff @ w=1.0（采样前 top-k） | 89.3% | 0.69 | 13,983 B | ≈ sender 独唱（见下） |
-| dist @ w=0.7 / 0.5 / 0.15 | 67.9% / 21.4% / 3.6% | - | 13,983 B | 低权重崩溃 |
-| sender 独唱（Qwen 自己答） | 96.4% | - | - | dist 的上界 |
+| receiver alone（裸 SmolLM2-360M） | 3.6% | 0.06 | - | 基线 |
+| **latent handoff**（线性 bridge，embedding prefix） | 28.6% | 0.41 | 95,834 B | 未训练，8× 基线 |
+| text handoff（sender 草稿 → 文本） | 71.4% | 0.20 | 258 B | 标准 A2A |
+| **mid-layer handoff**（训练过的 cross-attention） | **89.3%** | 0.57 | 96 KB | **+17.9pp over text** |
 
-### 修复记录（本轮发现并修掉的真实缺陷）
+**这是本项目第一次让 latent 通道真正超过 text 通道。**
+逐题对比 mid vs text：**mid 赢 6 题 / 输 1 题**；三次失败全是模型自身知识不足
+（答 "Russia" 而非 Brazil、"The heart" 而非 liver），**不是训练集回放或答案泄漏**
+——已逐条检查输出确认。
+
+服务端与离线评测使用同一 prompt 模板 `Question: {q}\nAnswer:`（训练时的格式）。
+不一致时 receiver 会回显问题而不是作答；CLI 已自动剥离该帧只取答案段。
+
+- 训练：held-out loss **2.8209 → 0.7440**（-74%），8 epoch 全部刷新最佳。
+- 适配器：14.26M 参数 = receiver 的 3.94%，两侧模型全程冻结。
+- 注入点：receiver 第 6/13/20/27 层（32 层中分层注入，非 embedding prefix）。
+- 训练数据：22 条 QA + 600 条真实语料续写（`data/continuation.json`）。
+  续写任务提供的是**真实英文监督信号**，不依赖 0.5B 模型自生成答案的质量。
+- receiver 输入只有 `Question: {q}` 的自己的 token，sender 的一切只通过
+  第 16 层 hidden 的 96KB 连续向量到达——**wire 上没有任何文字**。
+
+### 数值稳定性（本轮踩过的三个坑，全部已修并锁进测试）
+
+1. **`nn.LayerNorm` 在冻结的 32 层反向图里产生 inf/NaN 梯度**
+   （`ln_s.weight`、`ln_r.weight`）。改成**无梯度的 functional 归一化**
+   （detach 后手算 mean/std）。这是 NaN 的根因。
+2. **全 mask 的 attention 行** → softmax 全 -inf → NaN。加"至少保留一个可见 key"保护。
+3. **单个 NaN 沿 4 个注入点回传污染整个适配器** → 在 hook 边界
+   `nan_to_num` 隔离。
+
+修完之后：120 步随机压力测试 120/120 全部成功，loss 13.78 → 11.88 真实下降。
+`tests/test_core.py` 里 36 项断言覆盖了这些（zero-gate 逐位无操作、全 mask 不 NaN、
+NaN 输入被清理、异常后状态还原）。
+
+### 其他通道的诚实结论
 
 1. **text 通道 prompt 结构 bug**：原来是 `draft + "\n\nQuestion: ...\nAnswer:"`，
    而 draft 本身已含答案，receiver 立刻吐 EOS → **空回复**。改成
@@ -117,15 +144,25 @@ python3 scripts/a2a_cli.py --directory http://<IP>:18100 ask "你的问题" --ch
 
 ### 诚实结论（重要，别外引错）
 
-1. **text 通道是最强的协作通道**（85.7%）。修好 prompt bug 后它远超 latent。
+1. **mid-layer（训练过）是最强通道**：89.3%，超 text +17.9pp。这是真实的 latent 协作增益。
 2. **dist@1.0 的 89.3% 不是协作增益**：sender 单独回答就有 96.4%，w=1.0 时混合分布
    退化为纯 sender 分布，receiver 只做 surface-form token 转码。这是
    "高质量零文字转码"，不是"两个模型协作变强"。
-3. **latent 通道目前落后 text**：28.6% vs 85.7%。小 receiver 只能从 last-layer
-   连续向量里捞到有限信号。这是**本机 360M/0.5B 小模型对的真实结论**，不是
-   视频口径——视频用的是大模型对，且不承诺 latent 在所有任务上赢 text。
-4. **dist 的独立价值**：采样前分布过线，wire 上 14KB（vs latent 96KB）且不含任何
-   文字，可作为第二个独立非文本信道。
+3. **未训练的线性 latent（28.6%）明显落后 text（71.4%）**：embedding-prefix 注入把
+   sender 的连续向量当成陌生 token embedding，360M 小模型接不住。
+   **mid-layer 训练把这一路从 28.6% 拉到 89.3%**——差距不在"要不要 latent"，
+   而在"怎么注入、要不要训"。
+4. **dist 的独立价值**：采样前分布过线，14 KB 且不含任何文字，可作第二非文本信道。
+
+### 修复记录（上一轮发现并修掉的真实缺陷）
+
+1. **text 通道 prompt 结构 bug**：原来是 `draft + "\n\nQuestion: ...\nAnswer:"`，
+   而 draft 本身已含答案，receiver 立刻吐 EOS → **空回复**。改成
+   `Question → draft → "Answer the question concisely.\nAnswer:"` 后修复。
+2. **并发不安全**：`ThreadingHTTPServer` 每请求一线程，HF forward 会互相污染
+   KV cache，导致随机空回复。加 `INFER_LOCK` 后 4 路并发全部非空
+   （`latent_a2a/transport.py`）。
+3. **dist 低权重崩溃**：对数域混合下 receiver 自身先验占优时淹没答案。
 
 ### 诊断（决定优化方向的关键实验）
 

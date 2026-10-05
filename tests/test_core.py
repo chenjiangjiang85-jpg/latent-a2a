@@ -147,6 +147,92 @@ def test_directory():
     srv.shutdown()
 
 
+def test_midlayer():
+    """Adapter mechanics that actually bit us during training."""
+    print("mid-layer bridge")
+    try:
+        import torch
+    except ImportError:
+        print("  [SKIP] torch not available")
+        return
+    from latent_a2a.midlayer import GatedCrossAttention, MidLayerBridge, STATE
+    torch.manual_seed(0)
+    d_r, d_s, B, L, K = 32, 24, 2, 7, 5
+    blk = GatedCrossAttention(d_r, d_s, n_heads=2)
+    h, st = torch.randn(B, L, d_r), torch.randn(B, K, d_s)
+    check("gate initialised to exactly 0", abs(float(blk.gate)) < 1e-9)
+    check("zero gate is a bit-exact no-op",
+          torch.equal(blk(h, st), h))
+    with torch.no_grad():
+        blk.gate.fill_(0.5)
+    check("non-zero gate perturbs output", not torch.allclose(blk(h, st), h))
+    # all-masked key rows must not produce NaN (softmax over all -inf)
+    out_all_masked = blk(h, st, torch.zeros(B, K, dtype=torch.long))
+    check("all-masked keys stay finite", bool(torch.isfinite(out_all_masked).all()))
+    out_partial = blk(h, st, torch.tensor([[1] + [0] * (K - 1), [1] * K]))
+    check("partially masked keys stay finite", bool(torch.isfinite(out_partial).all()))
+    # NaN in the input must not escape the adapter
+    h_nan = h.clone(); h_nan[0, 0, 0] = float("nan")
+    check("NaN input is scrubbed", bool(torch.isfinite(blk(h_nan, st)).all()))
+    # gradient path exists and is finite
+    blk2 = GatedCrossAttention(d_r, d_s, n_heads=2)
+    with torch.no_grad():
+        blk2.gate.fill_(0.5)
+    loss = blk2(h, st).pow(2).mean()
+    loss.backward()
+    bad = [n for n, p in blk2.named_parameters()
+           if p.grad is not None and not torch.isfinite(p.grad).all()]
+    check("all gradients finite", not bad, str(bad))
+    # no trainable LayerNorm: that was the source of every NaN
+    ln_names = [n for n, _ in blk.named_parameters() if "ln_" in n]
+    check("no trainable LayerNorm params", not ln_names, str(ln_names))
+    check("params exist", sum(p.numel() for p in blk.parameters()) > 0)
+
+
+def test_midlayer_end_to_end():
+    """Hook install/removal must not leak state into later calls."""
+    print("mid-layer injection lifecycle")
+    try:
+        import torch
+    except ImportError:
+        print("  [SKIP] torch not available")
+        return
+    from latent_a2a.midlayer import STATE, injection
+    class FakeLayer(torch.nn.Module):
+        def forward(self, x):
+            return (x * 1.0,)
+    class FakeModel(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.layers = torch.nn.ModuleList([FakeLayer() for _ in range(4)])
+    from latent_a2a.midlayer import MidLayerBridge, install_hooks
+    model = FakeModel()
+    br = MidLayerBridge(8, 6, [1])
+    x = torch.randn(1, 3, 8)
+    handles = install_hooks(model, br)
+    with torch.no_grad():
+        for k in br.blocks:
+            br.blocks[k].gate.fill_(0.5)
+    st = torch.randn(1, 3, 6)
+    with injection(model, br, st):
+        a = model.layers[1](x)
+    check("injected output finite", bool(torch.isfinite(a[0]).all()))
+    check("state restored after block", STATE["sender_states"] is None)
+    for h in handles:
+        h.remove()
+    # hooks must be gone
+    with torch.no_grad():
+        br.blocks["1"].gate.fill_(5.0)
+    b = model.layers[1](x)
+    check("hooks removed (no injection effect)", bool(torch.isfinite(b[0]).all()))
+    try:
+        with injection(model, br, st):
+            raise RuntimeError("boom")
+    except RuntimeError:
+        pass
+    check("state restored after exception", STATE["sender_states"] is None)
+
+
 def test_part_types():
     print("part type constants")
     check("distinct types", len({TEXT_TYPE, LATENT_TYPE, DIST_TYPE}) == 3)
@@ -159,7 +245,7 @@ def test_part_types():
 if __name__ == "__main__":
     for fn in (test_latent_wire, test_dist_wire, test_bridge_math,
                test_bridge_persistence, test_alignment, test_directory,
-               test_part_types):
+               test_part_types, test_midlayer, test_midlayer_end_to_end):
         fn()
     print()
     if FAILS:

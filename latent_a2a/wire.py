@@ -10,13 +10,16 @@ from __future__ import annotations
 
 import base64
 import hashlib
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 import numpy as np
 
 TEXT_TYPE = "text"
 LATENT_TYPE = "latent"
 DIST_TYPE = "dist"
+# Trained mid-layer cross-attention payload: sender hidden states at an
+# intermediate layer, injected into the receiver's layers 6/13/20/27.
+MID_TYPE = "mid"
 
 _ALLOWED = {"float16": np.float16, "float32": np.float32}
 
@@ -63,13 +66,19 @@ def unpack_dist(part: Dict[str, Any]) -> tuple:
     return lp, ids
 
 
-def pack_latent(arr: np.ndarray, bridge_id: str, *, role: str = "message_hidden") -> Dict[str, Any]:
+def pack_latent(arr: np.ndarray, bridge_id: str, *, role: str = "message_hidden",
+                part_type: Optional[str] = None) -> Dict[str, Any]:
+    """Serialise a [K, d] hidden-state payload.
+
+    `part_type` defaults to LATENT_TYPE; pass MID_TYPE for the mid-layer
+    channel (same wire format, different injection site on the receiving side).
+    """
     a = np.ascontiguousarray(arr)
     if str(a.dtype) not in _ALLOWED:
         a = a.astype(np.float32)
     blob = a.tobytes(order="C")
     return {
-        "type": LATENT_TYPE,
+        "type": part_type or LATENT_TYPE,
         "bridgeId": bridge_id,
         "role": role,
         "shape": list(a.shape),
@@ -81,7 +90,9 @@ def pack_latent(arr: np.ndarray, bridge_id: str, *, role: str = "message_hidden"
 
 
 def unpack_latent(part: Dict[str, Any]) -> np.ndarray:
-    if part.get("type") != LATENT_TYPE:
+    # MID_TYPE shares this wire format (see pack_latent's part_type argument);
+    # only the receiving side's injection site differs.
+    if part.get("type") not in (LATENT_TYPE, MID_TYPE):
         raise ValueError(f"not a latent part: {part.get('type')!r}")
     blob = base64.b64decode(part["data"])
     digest = hashlib.sha256(blob).hexdigest()

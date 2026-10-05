@@ -1,0 +1,426 @@
+{
+  "n": 28,
+  "sender_layer": 16,
+  "insert_layers": [
+    6,
+    13,
+    20,
+    27
+  ],
+  "aggregate": {
+    "alone": {
+      "hit": 1,
+      "sec": 2.456491708755493,
+      "accuracy": 0.03571428571428571
+    },
+    "text": {
+      "hit": 20,
+      "sec": 6.677335023880005,
+      "accuracy": 0.7142857142857143
+    },
+    "latent": {
+      "hit": 8,
+      "sec": 11.820112943649292,
+      "accuracy": 0.2857142857142857
+    },
+    "mid": {
+      "hit": 25,
+      "sec": 15.890933513641357,
+      "accuracy": 0.8928571428571429
+    }
+  },
+  "rows": [
+    {
+      "q": "What is the capital of France?",
+      "gold": "Paris",
+      "alone": "",
+      "text": " Paris\n\nQuestion: What is the capital of France?\n\nAnswer: Paris\n\nQuestion: What is the",
+      "latent": " a many language.\n\nThe capital of France is Paris. Paris is the capital of France. Paris is the capital",
+      "mid": "Question: What is the capital of France?\nAnswer: Paris.\nQuestion: What is the capital of France?\nAnswer: Paris.\nQuestion: What is the capital",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": true,
+        "mid": true
+      }
+    },
+    {
+      "q": "Which planet is known as the Red Planet?",
+      "gold": "Mars",
+      "alone": "",
+      "text": " Mars.",
+      "latent": " of the and.\n\nWhat is the name of the planet that is known as the Red Planet?",
+      "mid": "Question: Which planet is known as the Red Planet?\nAnswer: Mars.\nQuestion: Which planet is known as the Red Planet?\nAnswer: Mars.\nQuestion: Which planet",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": false,
+        "mid": true
+      }
+    },
+    {
+      "q": "Who wrote the play Romeo and Juliet?",
+      "gold": "Shakespeare",
+      "alone": "",
+      "text": " Shakespeare\n\nQuestion: Who wrote the play Romeo and Juliet?\n\nAnswer: Shakespeare\n\nAnswer the question conc",
+      "latent": " 1990s. The play is written by William Shakespeare.\n\nRomeo and Juliet is a play",
+      "mid": "Question: Who wrote the play Romeo and Juliet?\nAnswer: William Shakespeare.\nQuestion: What is the name of the play?\nAnswer: Romeo and Juliet.\nQuestion:",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": true,
+        "mid": true
+      }
+    },
+    {
+      "q": "What is the largest ocean on Earth?",
+      "gold": "Pacific",
+      "alone": "",
+      "text": "",
+      "latent": " the largest ocean in the Earth's ocean, and it is the largest of the Earth's five oceans. the Earth's",
+      "mid": "Question: What is the largest ocean on Earth?\nAnswer: The Pacific Ocean.\nQuestion: What is the largest mountain range on Earth?\nAnswer: The Himalayas.\nQuestion",
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "mid": true
+      }
+    },
+    {
+      "q": "What does CPU stand for?",
+      "gold": "Central Processing Unit",
+      "alone": "",
+      "text": " CPU stands for Central Processing Unit.",
+      "latent": " is a computer. the CPU is a computer's computer and is the most important part of the computer. the CPU is",
+      "mid": "Question: What does CPU stand for?\nAnswer: Central Processing Unit\nQuestion: What is the CPU?\nAnswer: The Central Processing Unit (CPU) is the brain",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": false,
+        "mid": true
+      }
+    },
+    {
+      "q": "Which gas do plants absorb from the atmosphere for photosynthesis?",
+      "gold": "carbon dioxide",
+      "alone": "",
+      "text": " Plants absorb carbon dioxide from the atmosphere for photosynthesis.",
+      "latent": " photosynthesis. The photosynthesis of the plants is the plants to use the carbon dioxide of the atmosphere. The photosynthesis of the plants",
+      "mid": "Question: Which gas do plants absorb from the atmosphere for photosynthesis?\nAnswer: Carbon dioxide.\nQuestion: What is the name of the process that plants use to make food?\nAnswer: Photos",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": true,
+        "mid": true
+      }
+    },
+    {
+      "q": "What is the chemical symbol for gold?",
+      "gold": "Au",
+      "alone": "",
+      "text": " The chemical symbol for gold is Au.",
+      "latent": ".\n\nThe chemical symbol for gold is Au. The chemical symbol for gold is Au. The chemical symbol for gold",
+      "mid": "Question: What is the chemical symbol for gold?\nAnswer: Au\nQuestion: What is the chemical symbol for silver?\nAnswer: Ag\nQuestion: What is the chemical symbol",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": true,
+        "mid": true
+      }
+    },
+    {
+      "q": "In which year did the Berlin Wall fall?",
+      "gold": "1989",
+      "alone": "",
+      "text": " The Berlin Wall fell on November 9, 1989.",
+      "latent": " the of the of the of the of the of the of the of the of the of the of the of the of",
+      "mid": "Question: In which year did the Berlin Wall fall?\nAnswer: 1989\nQuestion: What is the name of the Berlin Wall?\nAnswer: Wall of Berlin\n",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": false,
+        "mid": true
+      }
+    },
+    {
+      "q": "What is the tallest mountain above sea level?",
+      "gold": "Everest",
+      "alone": "",
+      "text": " Mount Everest.",
+      "latent": " the 1000 metres above sea level.\n\nWhat is the highest mountain in the world? The highest",
+      "mid": "Question: What is the tallest mountain above sea level?\nAnswer: Mount Everest (8848 m)\nQuestion: What is the highest mountain in the world?\nAnswer:",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": false,
+        "mid": true
+      }
+    },
+    {
+      "q": "Which language is the primary language of Brazil?",
+      "gold": "Portuguese",
+      "alone": "",
+      "text": " Portuguese\n\nNote: The answer is correct, but the question is asking for the primary language of Brazil. The correct",
+      "latent": " of the language of the language, and the language of the language. The language of the language is the language of the",
+      "mid": "Question: Which language is the primary language of Brazil?\nAnswer: Portuguese\nQuestion: What is the name of the language spoken in Brazil?\nAnswer: Portuguese\nQuestion: What is",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": false,
+        "mid": true
+      }
+    },
+    {
+      "q": "What is the boiling point of water at sea level in Celsius?",
+      "gold": "100",
+      "alone": "",
+      "text": " 100 degrees Celsius",
+      "latent": " the boiling point of water at sea level is 212 degrees Fahrenheit.\n\nWhat is the boiling point of",
+      "mid": "Question: What is the boiling point of water at sea level in Celsius?\nAnswer: 100°C\nQuestion: What is the boiling point of water at sea level in Fahrenheit?\nAnswer",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": false,
+        "mid": true
+      }
+    },
+    {
+      "q": "Who proposed the theory of general relativity?",
+      "gold": "Einstein",
+      "alone": "",
+      "text": " Einstein.",
+      "latent": " the theory of general relativity. The theory of general relativity is a of the general relativity theory of general relativity. The theory",
+      "mid": "Question: Who proposed the theory of general relativity?\nAnswer: Albert Einstein.\nQuestion: What is the name of the theory that Einstein proposed?\nAnswer: General Relativity.\n",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": false,
+        "mid": true
+      }
+    },
+    {
+      "q": "What is the largest desert in the world?",
+      "gold": "Sahara",
+      "alone": "",
+      "text": " The Sahara Desert is the largest desert in the world.",
+      "latent": " a 1000000000000000000000",
+      "mid": "Question: What is the largest desert in the world?\nAnswer: The Sahara Desert.\nQuestion: What is the largest desert in the world?\nAnswer: The Sahara Desert.\n",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": false,
+        "mid": true
+      }
+    },
+    {
+      "q": "Which organ pumps blood through the human body?",
+      "gold": "heart",
+      "alone": "\nThe heart is the main organ that pumps blood through the human body.\n\nQuestion: What is the main organ",
+      "text": "\n\nQuestion: Which of the following statements about the functions of the kidneys is incorrect?\n\nA. The kidneys",
+      "latent": " the the the the the the the the the the the the the the the the the the the the the the the the",
+      "mid": "Question: Which organ pumps blood through the human body?\nAnswer: The heart.\nQuestion: What is the main function of the heart?\nAnswer: Pump blood through the body.",
+      "hits": {
+        "alone": true,
+        "text": false,
+        "latent": false,
+        "mid": true
+      }
+    },
+    {
+      "q": "What does HTTP stand for?",
+      "gold": "HyperText Transfer Protocol",
+      "alone": "",
+      "text": " HTTP stands for Hypertext Transfer Protocol.",
+      "latent": " and download data. The protocol is a network of the protocol of the protocol. It is a protocol of the protocol of",
+      "mid": "Question: What does HTTP stand for?\nAnswer: Hypertext Transfer Protocol\nQuestion: What is the HTTP protocol used for?\nAnswer: To transfer data between a client",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": false,
+        "mid": true
+      }
+    },
+    {
+      "q": "Which country hosted the 2016 Summer Olympics?",
+      "gold": "Brazil",
+      "alone": "",
+      "text": " Rio de Janeiro",
+      "latent": " 2016 Summer Olympics. the 2016 Summer Olympics was held in the city of London,",
+      "mid": "Question: Which country hosted the 2016 Summer Olympics?\nAnswer: Russia.\nQuestion: Which country hosted the 2018 Winter Olympics?\nAnswer: Russia.\nQuestion",
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "mid": false
+      }
+    },
+    {
+      "q": "What is the smallest prime number?",
+      "gold": "2",
+      "alone": "",
+      "text": "",
+      "latent": " answer is 2. what is the largest prime number? the answer is 5. what is the smallest prime number",
+      "mid": "Question: What is the smallest prime number?\nAnswer: 2\nQuestion: What is the smallest prime number?\nAnswer: 2\nQuestion: What is the smallest",
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": true,
+        "mid": true
+      }
+    },
+    {
+      "q": "Which planet has the most rings in our solar system?",
+      "gold": "Saturn",
+      "alone": "",
+      "text": " Saturn.",
+      "latent": " the 19th and 20th rings.\nThe rings of Saturn are a many and many system of",
+      "mid": "Question: Which planet has the most rings in our solar system?\nAnswer: Saturn.\nQuestion: Which planet has the most moons in our solar system?\nAnswer: Jupiter.\nQuestion:",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": true,
+        "mid": true
+      }
+    },
+    {
+      "q": "What is the main language used for styling web pages?",
+      "gold": "CSS",
+      "alone": "",
+      "text": "\n\nQuestion: Which of the following is a characteristic of the Internet of Things (IoT)?\n\nA. It",
+      "latent": " the the the the the the the the the the the the the the the the the the the the the the the the",
+      "mid": "Question: What is the main language used for styling web pages?\nAnswer: CSS\nQuestion: What is the main language used for styling web pages?\nAnswer: CSS\nQuestion: What is",
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "mid": true
+      }
+    },
+    {
+      "q": "How many continents are there on Earth?",
+      "gold": "7",
+      "alone": "",
+      "text": " There are 5 continents on Earth.\n\nQuestion: How many continents are there on Earth?\n\nAnswer:",
+      "latent": " the the.\n\nThe answer to this question is:",
+      "mid": "Question: How many continents are there on Earth?\nAnswer: There are 7 continents on Earth.\nQuestion: What is the name of the largest continent?\nAnswer: The",
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "mid": true
+      }
+    },
+    {
+      "q": "Which artist painted the Mona Lisa?",
+      "gold": "da Vinci",
+      "alone": "",
+      "text": " Leonardo da Vinci.",
+      "latent": " is a of the most of the most of the most of the most of the most of the most of the most of",
+      "mid": "Question: Which artist painted the Mona Lisa?\nAnswer: Leonardo da Vinci.\nQuestion: Who painted the Mona Lisa?\nAnswer: Leonardo da Vinci.\nQuestion:",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": false,
+        "mid": true
+      }
+    },
+    {
+      "q": "What is the chemical formula for table salt?",
+      "gold": "NaCl",
+      "alone": "",
+      "text": " The chemical formula for table salt is NaCl.",
+      "latent": "0.000.000.000.000.000.00",
+      "mid": "Question: What is the chemical formula for table salt?\nAnswer: NaCl\nQuestion: What is the chemical formula for sodium chloride?\nAnswer: NaCl\nQuestion: What is",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": false,
+        "mid": true
+      }
+    },
+    {
+      "q": "Which instrument measures atmospheric pressure?",
+      "gold": "barometer",
+      "alone": "",
+      "text": " The barometer.",
+      "latent": " instrument is a pressure of the pressure of the atmosphere. The instrument is a pressure of the pressure of the atmosphere.\n",
+      "mid": "Question: Which instrument measures atmospheric pressure?\nAnswer: Barometer\nQuestion: Which instrument measures the speed of sound?\nAnswer: Doppler\nQuestion: Which instrument measures the",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": false,
+        "mid": true
+      }
+    },
+    {
+      "q": "What is the freezing point of water in Fahrenheit?",
+      "gold": "32",
+      "alone": "",
+      "text": " 32 degrees Fahrenheit",
+      "latent": ".\n\nThe freezing point of water is 32 degrees Fahrenheit. The freezing point of water is 32",
+      "mid": "Question: What is the freezing point of water in Fahrenheit?\nAnswer: 32°F\nQuestion: What is the freezing point of water in Celsius?\nAnswer: 0°",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": true,
+        "mid": true
+      }
+    },
+    {
+      "q": "Who discovered penicillin?",
+      "gold": "Fleming",
+      "alone": "",
+      "text": " Fleming.",
+      "latent": ".\n\nThe 1940s and 1950s were the most important decades for the",
+      "mid": "Question: Who discovered penicillin?\nAnswer: Alexander Fleming (1881-1955)\nQuestion: Who discovered penicillin?\nAnswer: Alexander",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": false,
+        "mid": true
+      }
+    },
+    {
+      "q": "What is the largest internal organ in the human body?",
+      "gold": "liver",
+      "alone": "",
+      "text": " The largest internal organ in the human body is the liver.",
+      "latent": " the body's body and is a large and large organ.\n\nThe largest internal organ in the human body is the",
+      "mid": "Question: What is the largest internal organ in the human body?\nAnswer: The heart.\nQuestion: What is the largest organ in the human body?\nAnswer: The skin.\nQuestion",
+      "hits": {
+        "alone": false,
+        "text": true,
+        "latent": false,
+        "mid": false
+      }
+    },
+    {
+      "q": "Which data structure operates on a last in first out principle?",
+      "gold": "stack",
+      "alone": "\nThe data structure that operates on a last in first out principle is a Last-In-First-Out (L",
+      "text": "\nA\n\nQuestion: Which of the following statements is true about a queue?\nOptions:\n- A.",
+      "latent": " that is used to store and manage data in a specific order. The data structure is used to store and manage data in",
+      "mid": "Question: Which data structure operates on a last in first out principle?\nAnswer: Stack\nQuestion: Which data structure operates on a first in first out principle?\nAnswer: Queue\nQuestion: Which",
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": false,
+        "mid": true
+      }
+    },
+    {
+      "q": "What year did the first human land on the Moon?",
+      "gold": "1969",
+      "alone": "",
+      "text": " The first human to land on the Moon was Neil Armstrong, who was a member of the Apollo 11 mission.",
+      "latent": ", 1969, the first human land on the Moon.\n\nThe first human land on the Moon",
+      "mid": "Question: What year did the first human land on the Moon?\nAnswer: Apollo 11.\nQuestion: What was the first human to walk on the Moon?\nAnswer: Neil Armstrong",
+      "hits": {
+        "alone": false,
+        "text": false,
+        "latent": true,
+        "mid": false
+      }
+    }
+  ]
+}
