@@ -31,7 +31,8 @@ import torch
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from latent_a2a.agent import LatentAgent  # noqa: E402
 from latent_a2a.midlayer import (  # noqa: E402
-    build_bridge, forward_with_injection, freeze_receiver, save_bridge,
+    build_bridge, collate, forward_with_injection, freeze_receiver,
+    heldout_loss_qa, save_bridge,
 )
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -87,27 +88,8 @@ def build_continuation_dataset(sender, receiver, items, sender_layer, max_len, v
     return data
 
 
-def collate(idx, data, device, pad_id):
-    """Right-pad a batch. Sender sequences also vary in length, so they get
-    their own key mask; padded key positions are masked out of attention."""
-    B = len(idx)
-    L = max(data[i]["ids"].shape[1] for i in idx)
-    Ls = max(data[i]["states"].shape[0] for i in idx)
-    ids = torch.full((B, L), pad_id, dtype=torch.long)
-    labels = torch.full((B, L), -100, dtype=torch.long)
-    am = torch.zeros((B, L), dtype=torch.long)
-    st = torch.zeros((B, Ls, data[idx[0]]["states"].shape[1]), dtype=torch.float32)
-    sm = torch.zeros((B, Ls), dtype=torch.long)
-    for r, i in enumerate(idx):
-        n = data[i]["ids"].shape[1]
-        ns = data[i]["states"].shape[0]
-        ids[r, :n] = data[i]["ids"][0]
-        labels[r, :n] = data[i]["labels"][0]
-        am[r, :n] = 1
-        st[r, :ns] = data[i]["states"]
-        sm[r, :ns] = 1
-    return (ids.to(device), am.to(device), labels.to(device),
-            st.to(device), sm.to(device))
+def _batch(idx, data):
+    return [data[i] for i in idx]
 
 
 def run_epoch(model, bridge, data, opt, device, batch, pad_id,
@@ -120,7 +102,7 @@ def run_epoch(model, bridge, data, opt, device, batch, pad_id,
         idx = order[start:start + batch]
         if len(idx) < batch:   # drop last partial batch for stability
             break
-        ids, am, labels, st, sm = collate(idx, data, device, pad_id)
+        ids, am, labels, st, sm = collate(_batch(idx, data), device, pad_id)
         _, loss = forward_with_injection(model, bridge, ids, am, st,
                                          sender_mask=sm, labels=labels)
         if not torch.isfinite(loss):          # skip poisoned batches, keep training
@@ -146,17 +128,8 @@ def run_epoch(model, bridge, data, opt, device, batch, pad_id,
     return tot / max(nb, 1), nb
 
 
-@torch.no_grad()
 def heldout_loss(model, bridge, data, device, pad_id, batch=4):
-    model.eval()
-    tot, nb = 0.0, 0
-    for start in range(0, len(data), batch):
-        idx = list(range(start, min(start + batch, len(data))))
-        ids, am, labels, st, sm = collate(idx, data, device, pad_id)
-        _, loss = forward_with_injection(model, bridge, ids, am, st,
-                                         sender_mask=sm, labels=labels)
-        tot += loss.item(); nb += 1
-    return tot / max(nb, 1)
+    return heldout_loss_qa(model, bridge, data, device, pad_id, batch)
 
 
 def main() -> None:
@@ -164,7 +137,7 @@ def main() -> None:
     ap.add_argument("--qa", default=os.path.join(ROOT, "data", "qa.json"))
     ap.add_argument("--continuation",
                     default=os.path.join(ROOT, "data", "continuation.json"))
-    ap.add_argument("--cont-train", type=int, default=600,
+    ap.add_argument("--cont-train", type=int, default=2900,
                     help="continuation items to use (real-text supervision)")
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--steps", type=int, default=0, help="cap total batches (0 = full epoch)")
@@ -186,11 +159,14 @@ def main() -> None:
         qa_items = json.load(f)
     qa_train, qa_held = qa_items[:-args.heldout], qa_items[-args.heldout:]
     cont_items = []
-    if args.continuation and os.path.exists(args.continuation):
-        with open(args.continuation, encoding="utf-8") as f:
-            cont_items = json.load(f)
-        # hold out the tail of the continuation set too
-        cont_items = cont_items[:args.cont_train]
+    for path in (args.continuation or "").split(","):
+        path = path.strip()
+        if not path or not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as f:
+            cont_items.extend(json.load(f))
+    random.Random(0).shuffle(cont_items)
+    cont_items = cont_items[: args.cont_train]
     print(f"device={device} qa_train={len(qa_train)} qa_held={len(qa_held)} "
           f"cont={len(cont_items)} sender_layer={args.sender_layer} insert={args.insert}",
           flush=True)

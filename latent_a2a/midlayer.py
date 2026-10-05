@@ -289,6 +289,53 @@ def freeze_receiver(receiver: nn.Module) -> None:
         p.requires_grad_(False)
 
 
+def collate(items, device, pad_id: int):
+    """Right-pad ids/labels/attention and pad+mask variable-length sender
+    states. Returns (ids, attn, labels, states, sender_mask) on `device`."""
+    def _seq(x):
+        return x[0] if x.dim() > 1 else x
+
+    def _st(x):
+        return x[0] if x.dim() > 2 else x
+
+    B = len(items)
+    L = max(_seq(it["ids"]).shape[0] for it in items)
+    Ls = max(_st(it["states"]).shape[0] for it in items)
+    d_s = _st(items[0]["states"]).shape[-1]
+    ids = torch.full((B, L), pad_id, dtype=torch.long)
+    labels = torch.full((B, L), -100, dtype=torch.long)
+    am = torch.zeros((B, L), dtype=torch.long)
+    st = torch.zeros((B, Ls, d_s), dtype=torch.float32)
+    sm = torch.zeros((B, Ls), dtype=torch.long)
+    for r, it in enumerate(items):
+        seq, lab, stt = _seq(it["ids"]), _seq(it["labels"]), _st(it["states"])
+        n = seq.shape[0]
+        ns = stt.shape[0]
+        ids[r, :n] = seq
+        labels[r, :n] = lab
+        am[r, :n] = 1
+        st[r, :ns] = stt
+        sm[r, :ns] = 1
+    return (ids.to(device), am.to(device), labels.to(device),
+            st.to(device), sm.to(device))
+
+
+@torch.no_grad()
+def heldout_loss_qa(model, bridge, items, device, pad_id: int, batch: int = 4) -> float:
+    """Mean cross-entropy over held-out items with injection enabled."""
+    was_training = model.training
+    model.eval()
+    tot, nb = 0.0, 0
+    for start in range(0, len(items), batch):
+        ids, am, labels, st, sm = collate(items[start:start + batch], device, pad_id)
+        _, loss = forward_with_injection(model, bridge, ids, am, st,
+                                         sender_mask=sm, labels=labels)
+        tot += float(loss.item()); nb += 1
+    if was_training:
+        model.train()
+    return tot / max(nb, 1)
+
+
 @torch.no_grad()
 def capture_sender_hidden(sender, input_ids, attention_mask, layer: int) -> torch.Tensor:
     """Capture sender hidden states at a chosen layer for injection."""

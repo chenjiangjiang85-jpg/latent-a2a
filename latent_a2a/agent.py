@@ -262,8 +262,9 @@ class LatentAgent:
 
     # ---------------------------------------------------------- receiver ----
     @torch.no_grad()
-    def generate_text_batch(self, prompts: Sequence[str], max_new_tokens: int = 32) -> List[str]:
-        """Batched greedy generation. Left-padding + per-row length restore."""
+    def generate_text_batch(self, prompts: Sequence[str], max_new_tokens: int = 32,
+                            temperature: float = 0.0) -> List[str]:
+        """Batched generation (greedy when temperature <= 0). Left-padding."""
         if not prompts:
             return []
         old_side = self.tok.padding_side
@@ -274,9 +275,15 @@ class LatentAgent:
             self.tok.padding_side = old_side
         ids = enc.input_ids.to(self.device)
         am = enc.attention_mask.to(self.device)
+        gen_kwargs: Dict[str, Any] = {"max_new_tokens": max_new_tokens}
+        if temperature and temperature > 0:
+            gen_kwargs.update(do_sample=True, temperature=float(temperature),
+                              top_p=0.95)
+        else:
+            gen_kwargs.update(do_sample=False)
         out = self.model.generate(input_ids=ids, attention_mask=am,
-                                  max_new_tokens=max_new_tokens, do_sample=False,
-                                  pad_token_id=self.tok.pad_token_id or self.tok.eos_token_id)
+                                  pad_token_id=self.tok.pad_token_id or self.tok.eos_token_id,
+                                  **gen_kwargs)
         gen = out[:, ids.shape[1]:]
         return self.tok.batch_decode(gen, skip_special_tokens=True)
 
