@@ -1,0 +1,4 @@
+# Verified on: python 3.14.7, torch 2.12.0, transformers 5.9.0, numpy 2.4.6
+torch>=2.4
+transformers>=4.44
+numpy>=1.26

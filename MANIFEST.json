@@ -1,0 +1,30 @@
+{
+  "commit": "f6feb17f44fdf408cd6ece5545fda100d080faca",
+  "commit_message": "mid-layer 96.4% (was 89.3%): corpus 635->2918 continuation tasks + 6400 steps. Held-out CE 2.8209 -> 0.5285 (-81%). mid wins 7 / loses 0 vs text on the 28-question set; no answer leakage (verified all 28 golds are absent from their questions). Promoted v4 to bridges/midlayer.pt and reloaded the live stack on 192.168.88.167:18100",
+  "built": "2026-10-06 14:20:06",
+  "python": "3.14.7",
+  "torch": "2.12.0",
+  "transformers": "5.9.0",
+  "numpy": "2.4.6",
+  "bridge": {
+    "file": "bridges/midlayer.pt",
+    "sha256": "36d20786235e211bf003e526963a29612ce4fc26313501459fe344ce45cbf437",
+    "insert_layers": [
+      6,
+      13,
+      20,
+      27
+    ],
+    "d_receiver": 960,
+    "d_sender": 896,
+    "params": 14261516,
+    "heldout_loss_init": 2.8209,
+    "heldout_loss_best": 0.5285
+  },
+  "accuracy_28q": {
+    "mid": 0.9643,
+    "text": 0.7143,
+    "latent_linear": 0.2857,
+    "alone": 0.0357
+  }
+}

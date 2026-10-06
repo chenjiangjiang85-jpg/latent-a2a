@@ -4,3 +4,6 @@ __pycache__/
 *.part*
 .DS_Store
 data/eval_results.json
+
+# intermediate training checkpoints (keep only midlayer.pt)
+bridges/midlayer_v*.pt
