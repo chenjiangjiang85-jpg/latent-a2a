@@ -1,10 +1,84 @@
-# latent-a2a — 视频同款：A2A 走 hidden state，不走文字
+# latent-a2a — your agents don't need to talk in words
+
+> **Your agents don't need to talk in words.** A sender hands off its layer-16
+> hidden states (fp16); the receiver reads them through a trained cross-attention
+> adapter injected at its layers 6/13/20/27. On a 28-question set that is
+> **96.4% vs 71.4%** for a text handoff — and there is **no readable text on the
+> wire**. 两个 agent 之间传的是向量，不是一个字。
+
+## Benchmark — 四臂对比（n=28, greedy, Apple MPS）
+
+| 通道 | 机制 | 准确率 | 线上字节/题 | receiver 延迟/题 |
+|---|---|---|---|---|
+| **`mid`** ← 本项目主张 | 训练过的 gated cross-attention，sender 第 16 层 hidden 注入 receiver 第 6/13/20/27 层 | **96.4%** (27/28) | 96 KB，**零可读字符** | 0.52 s |
+| `text` | 标准 A2A：sender 草稿 → 自然语言 | 71.4% (20/28) | 258 B | 0.21 s |
+| `latent` | 线性 ridge + embedding prefix（未训练） | 28.6% (8/28) | 95,834 B，零字符 | 0.44 s |
+| `alone` | 裸 SmolLM2-360M，无交接 | 3.6% (1/28) | — | 0.05 s |
+
+**口径（都可在仓库里核到出处，别只信数字）**
+
+- **题集**：`data/qa.json` — 28 道英文短答案事实问答（`{q, a}`）。**n=28，1 题 = 3.6 pp**，
+  所以 96.4% 是「赢面很大」的证据，不是大样本结论。换更大模型可能不同（见文末已知边界）。
+- **判定**：`hit = norm(gold) in norm(reply)`（`scripts/eval_midlayer.py:44`）——
+  小写化、标点转空格、空白折叠后的**子串命中**，不是 exact match。宽松判定，读表时请连带这一条。
+- **text 基线怎么跑**：同一个 sender、同一份草稿（≤40 token）、同一 prompt 模板、同一 receiver
+  权重与解码（greedy，≤24 token）——四臂同进程同题，只有「交接通道」这一个变量，无逐臂调参。
+- **逐题对比**：mid vs text **赢 7 / 输 0**；唯一失手题是回显（receiver 自身知识不够）。28 个
+  gold 全部确认**没出现在对应问题里**，即不是训练集回放。（出处：commit `4517e12` 与
+  `MANIFEST.json` 的 `commit_message`，两处独立记载一致。）
+- **数据出处**：`data/eval_midlayer.json`（`n=28`、`sender_layer=16`、`aggregate.*.accuracy`）；
+  `MANIFEST.json` 的 `accuracy_28q` 独立记录了同一组数字（mid 0.9643 / text 0.7143 /
+  latent_linear 0.2857 / alone 0.0357），并附 bridge `sha256 36d20786…`、14,261,516 参数、
+  held-out CE 2.8209→0.5285。**两处一致 → 口径已补齐，无待补项。**
+  延迟列 = `aggregate.*.sec / 28` 反算；下文旧表的 s/case 出自 `scripts/run_eval.py` 另一次运行，
+  两者差值 ≤0.03 s。
+- **wire 字节口径已统一**：text 通道 **258 B** 以 `scripts/run_eval.py` 实测为准（含 draft 前缀串
+  `"A stronger model produced this draft:\n"`）；`DEPLOY.md` 的四通道表已同步为 258 B。
+
+### 一键复现（3 步，从空目录到 96.4%）
+
+```bash
+# ① 依赖 + 两个模型权重（权重不在包里；hf CLI 需 huggingface_hub）
+pip install -r requirements.txt "huggingface_hub[cli]"
+export HF_ENDPOINT=https://hf-mirror.com
+hf download Qwen/Qwen2.5-0.5B-Instruct --local-dir models/Qwen2.5-0.5B-Instruct
+hf download HuggingFaceTB/SmolLM2-360M-Instruct --local-dir models/SmolLM2-360M-Instruct
+
+# ② 起服务（18100 directory / 18101 sender / 18102 receiver，全监听 0.0.0.0）+ 问一句
+git lfs install && git lfs pull      # midlayer.pt 是 54 MB LFS 对象，缺它 mid 通道加载即失败
+python3 scripts/serve_all.py
+python3 scripts/a2a_cli.py --directory http://<IP>:18100 ask "谁是 Romeo and Juliet 的作者?" --channel mid
+# [answer ] William Shakespeare.
+
+# ③ 复现上面那张表 + 跑断言
+python3 scripts/eval_midlayer.py     # -> data/eval_midlayer.json
+python3 tests/test_core.py           # 36 项断言（含三个训练坑的回归锁）
+```
+
+> **复现陷阱（已实测核实）**：`bridges/midlayer.pt` 被 `.gitattributes` 的
+> `*.pt filter=lfs diff=lfs merge=lfs -text` 接管，真实体积 57,058,463 B；仓库里躺着的是
+> **133 字节 LFS 指针**。GitHub LFS 端对该 oid 返回 `404 Object does not exist on the server`，
+> 所以**干净 clone 拿不到训练好的 adapter**，`mid` 通道跑不起来 —— 本机是靠 `.git/lfs/objects/`
+> 里已缓存的对象执行 `git lfs checkout bridges/midlayer.pt` 才恢复的（`git status` 仍干净）。
+> 两种修法：把 `.pt` 推上 LFS 存储，或挂成 GitHub Release 附件（都在「待老板点名」清单里）。
+> 在修好之前，第 ③ 步在本机可跑，在干净 clone 上需先 `scripts/train_midlayer.py` 重训。
+
+### 为什么这件事值得看（AHMM L2→L3）
+
+AHMM 的判断是 L2（组件化）已经卡住，**L2→L3 的可观测性才是最大瓶颈**。hidden-state
+handoff 把审计对象从「agent 说了什么」换成「agent 之间传了什么」：每跳张量带
+`sha256 + shape + dtype` 落账，可回放、可 diff、可回归测试 —— 可审计记忆由此成为
+一级公民，而不是日志的副产品。（[AHMM daily 2026-12-04](https://www.daoyuly.cn/2026/2026-12-04-agent-harness-daily/)，
+ESTA-Mem 方向）
+
+## 架构：线上传的是什么
 
 Agent 之间发任务不再只靠文本。sender 把自己生成消息时的 **last-layer hidden
 states**（fp16 张量）作为 `latent` 消息部件发给 receiver，receiver 端用一个
 **冻结双模型 + 拟合好的 bridge**（均值中心化 ridge / Procrustes + norm 校准）
 把 sender 的表征空间翻译成自己的 input-embedding 空间，作为 **continuous
 prefix** 注入，直接继续生成。text 通道保留为回退/可审计通道。
+（这段描述的是 `latent` 通道；拿到 96.4% 的是上表的 `mid` 通道，见 `latent_a2a/midlayer.py`。）
 
 ```
 ┌──────────┐  tasks/send {text draft, latent[K,896] fp16}   ┌────────────┐
@@ -43,7 +117,12 @@ bridges/           拟合产物 .npz + .meta.json
 models/            本地权重（Qwen2.5-0.5B-Instruct、SmolLM2-360M-Instruct）
 ```
 
-## 快速开始
+## 快速开始（旧通道 / 线性 bridge 路径）
+
+首屏的 3 步 quickstart 是最小路径（直接跑训练好的 `mid` 通道）。这一节是老路径：
+离线拟合线性 bridge、单题 text/latent 双通道对照演示、三臂评测。拟合产物
+`bridges/qwen05b_smolm2*.npz` 已随仓库提交（非 LFS），所以只在**你想重新拟合**或
+想跑 `scripts/run_eval.py` 那套三臂口径时才需要它。
 
 ```bash
 # 1) 拟合 bridge（双模型冻结，只需一次）

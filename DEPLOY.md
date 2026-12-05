@@ -64,7 +64,7 @@ python3 scripts/a2a_cli.py --directory http://<IP>:18100 ask "谁是 Romeo and J
 | `--channel` | 机制 | 准确率 | wire |
 |---|---|---|---|
 | `mid`（默认） | 训练过的 cross-attention，收中间层 hidden | **96.4%** | 96 KB，无文字 |
-| `text` | 普通 A2A，自然语言 | 71.4% | 225 B |
+| `text` | 普通 A2A，自然语言 | 71.4% | 258 B |
 | `dist` | 采样前 top-k logprobs | ~89%（≈sender 独唱 96.4%） | 14 KB，无文字 |
 | `latent` | 线性 ridge + embedding 前缀 | 28.6% | 96 KB，无文字 |
 
