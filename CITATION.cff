@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: >-
+  If you use latent-a2a in your research, please cite it using the metadata
+  below. The benchmark numbers come from the 28-question evaluation recorded
+  in README.md and independently in MANIFEST.json (accuracy_28q).
+title: "latent-a2a: agent-to-agent handoff over hidden states"
+abstract: >-
+  An A2A (agent-to-agent) channel that ships a sender model's intermediate
+  hidden states instead of text. A frozen Qwen2.5-0.5B-Instruct sender emits
+  layer-16 hidden states (fp16); a trained 14,261,516-parameter cross-attention
+  adapter injects them into layers 6/13/20/27 of a frozen SmolLM2-360M receiver.
+  On a 28-question factual QA set: mid-layer 96.4% vs text handoff 71.4%,
+  untrained linear latent 28.6%, receiver alone 3.6%.
+version: 0.1.0
+date-released: "2026-12-05"
+license: MIT
+repository-code: "https://github.com/chenjiangjiang85-jpg/latent-a2a"
+url: "https://github.com/chenjiangjiang85-jpg/latent-a2a"
+authors:
+  - alias: chenjiangjiang85-jpg
+    family-names: Chen
+    given-names: Jiangjiang
+    email: "306058372+chenjiangjiang85-jpg@users.noreply.github.com"
+keywords:
+  - agent-to-agent
+  - hidden states
+  - llm-agents
+  - cross-attention
+  - benchmark
+preferred-citation:
+  type: software
+  title: "latent-a2a: agent-to-agent handoff over hidden states"
+  version: 0.1.0
+  date-released: "2026-12-05"
+  publisher: GitHub
+  url: "https://github.com/chenjiangjiang85-jpg/latent-a2a/releases/tag/v0.1.0"
+  authors:
+    - alias: chenjiangjiang85-jpg
+      family-names: Chen
+      given-names: Jiangjiang
+  notes: >-
+    Benchmark of record (README.md benchmark table, mirrored by
+    MANIFEST.json accuracy_28q, 28-question factual QA set):
+    mid-layer 0.9643 / text 0.7143 / untrained linear latent 0.2857 /
+    receiver alone 0.0357. Bridge sha256
+    36d20786235e211bf003e526963a29612ce4fc26313501459fe344ce45cbf437,
+    held-out CE 2.8209 -> 0.5285.
